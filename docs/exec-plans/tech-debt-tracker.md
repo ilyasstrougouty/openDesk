@@ -4,4 +4,4 @@ Known technical debt, architectural gaps, and cleanup items. Agents and humans s
 
 | ID | Domain | Severity | Description | Status |
 | --- | --- | --- | --- | --- |
-| TD-001 | Harness | Medium | Configure stack-specific commands in `AGENTS.md` and implement `scripts/verify.*`, `scripts/arch-lint.*`, and `scripts/doc-garden.*` | Open |
+| TD-001 | Harness | Medium | Bootstrap Next.js/TypeScript toolchain and implement `scripts/verify.ts`, `scripts/arch-lint.ts`, and `scripts/doc-garden.ts` | Open |

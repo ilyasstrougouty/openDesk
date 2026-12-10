@@ -1,0 +1,29 @@
+# Plan: OpenDesk v1 MVP Roadmap
+
+- **Status:** Active
+- **Owner:** Team / Agents
+- **Spec:** `docs/product-specs/core-user-journey.md`
+
+## Goal
+Deliver a working v1 of OpenDesk using Next.js, TypeScript, Tailwind CSS, Three.js (`@react-three/fiber`), and `@openai/codex-sdk`—guiding a user from the 3D Desk start screen through dynamic role discovery and a locally verified `Red → Green → Verified` OSS contribution pipeline.
+
+## Steps
+- [ ] **Foundation & Harness:** Initialize Next.js + TypeScript + Tailwind + Vitest project and implement `scripts/verify.ts`, `scripts/arch-lint.ts`, and `scripts/doc-garden.ts`.
+- [ ] **Milestone 1 — Playable Shell (Screens 0–2):**
+  - [ ] Screen 0: Three.js 3D Desk scene (`PRESS ANY KEY` → smooth camera dolly into monitor → unmount `<Canvas>`).
+  - [ ] Screen 1: Home Dashboard (Profile, Role-filterable Activity Heatmap, Your Desks + Empty State, `+ Find a Role`, "Step Back to Desk").
+  - [ ] Screen 2: Curated Repo/Role Browser + Custom GitHub URL input UI.
+- [ ] **Milestone 2 — Dynamic Repo Recon & Desk View (Screens 2–3):**
+  - [ ] Sandbox cloner + read-only Scout Codex thread scanning `CONTRIBUTING.md`, CI workflows, and open issues.
+  - [ ] Screen 3: 30-second Project Orientation + Role-filtered Issue Grid & Spotlight Mini-Map.
+- [ ] **Milestone 3 — `Red → Green → Verified` Workbench (Screen 4):**
+  - [ ] Stage 1 (Red): Section Deep-Dive + test-only Codex thread generating a verified failing reproduction test.
+  - [ ] Stage 2 (Green): Implementation Codex loop against locked test + real repo linter/tests with live retry timeline.
+  - [ ] Stage 3 (Verified): Mechanical PR lock, Verification Receipt, and Draft PR export via Octokit.
+- [ ] Verify end-to-end with `npm run verify`.
+
+## Decision Log
+- 2026-12-10: Locked tech stack to Next.js (App Router) + TypeScript + Tailwind CSS + Three.js (`@react-three/fiber` / `@react-three/drei`) + `@openai/codex-sdk` + Octokit + local SQLite/JSON persistence.
+
+## Verification Evidence
+- Pending implementation.

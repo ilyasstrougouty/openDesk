@@ -12,4 +12,8 @@ Tracks the engineering health of each domain and architectural layer over time. 
 
 | Domain | Architecture | Tests | Docs | Reliability | Grade | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| *(none yet)* | — | — | — | — | — | Initial scaffold |
+| `profile` | Planned | — | Spec ready | — | — | Dashboard, activity heatmap, portfolio |
+| `desk` | Planned | — | Spec ready | — | — | Dynamic role discovery & orientation |
+| `mission` | Planned | — | Spec ready | — | — | 3-step `Red → Green → Verified` workbench |
+| `harness` | Planned | — | Design ready | — | — | 4-role Codex SDK pipeline & sandbox gates |
+| `github` | Planned | — | Planned | — | — | Octokit repo/issue lookup & Draft PR export |

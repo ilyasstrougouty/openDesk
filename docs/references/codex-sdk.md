@@ -21,7 +21,9 @@ const result = await thread.run(
 );
 ```
 
-## How OpenDesk Uses Codex
-1. **Repo Recon & Dynamic Role Discovery:** Spawn a read-only thread in the cloned repo to extract `CONTRIBUTING.md` rules, CI commands, and relevant roles as structured JSON.
-2. **Red Phase (Failing Test):** Spawn a sandboxed thread to write a minimal failing test reproducing the selected issue.
-3. **Green Phase (Verification Loop):** Run the repo's real linter/tests, capture `stdout`/`stderr`, and feed failures back into the Codex thread for bounded retries (e.g., max 3–5 attempts) until all checks pass.
+## How OpenDesk Uses Codex (4-Role Pipeline)
+See `docs/design-docs/agent-architecture.md` for full boundary rules:
+1. **Scout (Read-Only):** Extract `CONTRIBUTING.md` rules, CI commands, dynamic roles, 30-sec orientation, and issue cards as structured JSON.
+2. **Red Tester (Test Files Only):** Write a minimal failing reproduction/acceptance test; harness verifies non-zero test exit before advancing.
+3. **Green Solver (Implementation Only — Test File Locked):** Iterate on app code against real linter/test `stdout`/`stderr` (bounded retries) without altering the locked Red test.
+4. **Reviewer & Coach (Read-Only):** Audit diff scope against `CONTRIBUTING.md`, generate comprehension walkthrough, and draft the PR body + Verification Receipt.

@@ -4,7 +4,17 @@
 - **Last Updated:** 2026-12-10
 
 ## Overview
-Defines the 4-screen core flow for OpenDesk: from the Profile Dashboard to enrolling in a dynamic Role (Desk), selecting a scoped Mission, and completing the Red → Green → Verified pipeline.
+Defines the 5-screen core flow for OpenDesk—starting from a video-game-inspired 3D Desk entry screen that zooms into the monitor, through the Profile Dashboard, dynamic Role (Desk) enrollment, scoped Mission selection, and the Red → Green → Verified pipeline.
+
+---
+
+## Screen 0: 3D Desk Start Screen (Video-Game Entry)
+The opening experience built with Three.js (`@react-three/fiber` + `@react-three/drei`).
+
+- **3D Scene:** A stylized, cozy developer desk featuring a monitor, mechanical keyboard, stacked books, pen cup, warm desk lamp, and subtle mouse-driven camera parallax.
+- **Start Prompt:** The glowing monitor displays a crisp preview with **`PRESS ANY KEY OR CLICK TO ENTER`**.
+- **Zoom-In Transition:** Pressing any key or clicking smoothly dollies the 3D camera straight into the monitor screen (~700ms) and crossfades into Screen 1 (Home Dashboard), unmounting the 3D canvas while the user works for zero GPU overhead.
+- **Step Back:** A subtle control on the dashboard lets the user zoom back out to the 3D desk at any time.
 
 ---
 
@@ -26,8 +36,8 @@ Triggered by `+ Find a Role`.
 
 - **Curated Discovery:** Browse pre-indexed / featured open-source repositories and their available roles.
 - **Custom Repo Input:** Paste or type any GitHub repository URL (e.g., `https://github.com/org/repo`).
-- **Dynamic Role Scanning:**
-  - OpenDesk clones the repo into a sandbox and uses headless Codex to inspect `CONTRIBUTING.md`, `.github/workflows/*`, directory structure, and open issues.
+- **Dynamic Role Scanning (`Scout` Agent — Read-Only):**
+  - OpenDesk clones the repo into an isolated sandbox and runs the read-only **Scout** Codex role (see `docs/design-docs/agent-architecture.md`) to inspect `CONTRIBUTING.md`, `.github/workflows/*`, directory structure, and open issues.
   - OpenDesk returns the **actual roles relevant to that repo** (e.g., `AI Engineer`, `Data Scientist`, `Frontend`, `Backend`, `Docs & Tests`) rather than a rigid hardcoded list.
 - Selecting a role creates/opens that **Desk (`Role @ Repo`)**.
 
@@ -49,17 +59,17 @@ The home workspace for a specific enrolled role on a repository.
 ## Screen 4: Mission Workbench (The 3-Step Pipeline)
 Guides the user from a scoped issue to a verified Draft PR.
 
-### Stage 1 — Red (Reproduce)
+### Stage 1 — Red (Reproduce via `Red Tester` Agent)
 - Displays the **Section Deep-Dive** for the chosen issue.
-- Codex generates a failing acceptance/reproduction test before any implementation code is written.
-- User sees the real failing test output and confirms the reproduction matches the issue.
+- The test-scoped **Red Tester** Codex role writes a failing acceptance/reproduction test before any implementation code is touched.
+- Mechanical gate: OpenDesk executes the test runner to verify the new test genuinely fails for the expected reason, and the user confirms the reproduction.
 
-### Stage 2 — Green (Fix & Auto-Check Loop)
-- Implementation patch is developed (supporting supervised Codex iteration and/or guided human editing—exact v1 mode TBD).
+### Stage 2 — Green (Fix & Auto-Check Loop via `Green Solver` Agent)
+- Implementation patch is developed while the acceptance test file from Stage 1 is **locked** against tampering.
 - OpenDesk runs the repository's real linters, typecheckers, and test suites automatically.
-- Failures feed back into the loop transparently, displaying each attempt like a live CI timeline until all checks pass.
+- Failures feed back into the **Green Solver** loop transparently, displaying each retry like a live CI pit-stop timeline until all checks pass.
 
-### Stage 3 — Verified Gate (PR Lock & Export)
+### Stage 3 — Verified Gate (PR Lock & `Reviewer / Coach` Export)
 The **"Push & Open Draft PR"** button remains **locked** until every gate passes:
 - [ ] Repo's real formatter & linter pass
 - [ ] Existing test suite passes (no regressions)

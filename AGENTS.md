@@ -10,11 +10,10 @@ This file is a map, not a manual. Keep it short (~100 lines) and put deeper trut
 - **Plans are repo artifacts:** For non-trivial or multi-step work, create or update an execution plan in `docs/exec-plans/active/` (see `docs/PLANS.md`).
 
 ## Essential Commands
-<!-- TODO: Replace placeholders once the tech stack is chosen -->
-- **Install:** `<install-cmd>`
-- **Dev / Run:** `<dev-cmd>`
-- **Verify all (lint + typecheck + arch-lint + tests):** `<verify-cmd>`
-- **Doc gardening check:** `<doc-garden-cmd>`
+- **Install:** `npm install`
+- **Dev / Run:** `npm run dev`
+- **Verify all (lint + typecheck + arch-lint + tests):** `npm run verify`
+- **Doc gardening check:** `npm run doc-garden`
 
 ## Architecture Rules (Summary)
 Code inside each domain in `src/` follows strict unidirectional layering:
