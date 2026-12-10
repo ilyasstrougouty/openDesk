@@ -14,6 +14,6 @@ Tracks the engineering health of each domain and architectural layer over time. 
 | --- | --- | --- | --- | --- | --- | --- |
 | `profile` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | Dashboard, Role-filterable heatmap, deterministic store |
 | `desk` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | 3D Desk intro, Role Scanner, Desk enrollment API |
-| `mission` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | Seeded active/completed missions; Workbench UI in Milestone 3 |
-| `harness` | Clean (`arch-lint` ✓) | Unit ✓ | Design ready | Solid | B | Sandbox path guard + Scout recon service (Red/Green/Verified in Milestone 3) |
-| `github` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | Live GitHub REST snapshot client with graceful fallback (Draft PR in Milestone 3) |
+| `mission` | Clean (`arch-lint` ✓) | Unit + API ✓ | Spec ready | Solid | A | Full Screen 4 `Red → Green → Verified` workbench, DiffViewer, PR Lock |
+| `harness` | Clean (`arch-lint` ✓) | Unit + API ✓ | Design ready | Solid | A | Sandbox guard, Scout recon, and 4-role Red/Green/Reviewer pipeline |
+| `github` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | Live GitHub REST snapshot client with graceful curated fallback |

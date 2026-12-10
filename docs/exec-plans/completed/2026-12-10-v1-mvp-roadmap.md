@@ -1,6 +1,6 @@
 # Plan: OpenDesk v1 MVP Roadmap
 
-- **Status:** Active
+- **Status:** Completed
 - **Owner:** Team / Agents
 - **Spec:** `docs/product-specs/core-user-journey.md`
 
@@ -16,11 +16,11 @@ Deliver a working v1 of OpenDesk using Next.js, TypeScript, Tailwind CSS, Three.
 - [x] **Milestone 2 — Dynamic Repo Recon & Desk View (Screens 2–3):**
   - [x] Sandbox path manager + GitHub snapshot client + Read-only Scout service scanning `CONTRIBUTING.md`, CI workflows, and open issues.
   - [x] Screen 3: 30-second Project Orientation + Role-filtered Issue Grid & Spotlight Mini-Map + Section Deep-Dive.
-- [ ] **Milestone 3 — `Red → Green → Verified` Workbench (Screen 4):**
-  - [ ] Stage 1 (Red): Section Deep-Dive + test-only Codex thread generating a verified failing reproduction test.
-  - [ ] Stage 2 (Green): Implementation Codex loop against locked test + real repo linter/tests with live retry timeline.
-  - [ ] Stage 3 (Verified): Mechanical PR lock, Verification Receipt, and Draft PR export via Octokit.
-- [ ] Verify end-to-end with `npm run verify`.
+- [x] **Milestone 3 — `Red → Green → Verified` Workbench (Screen 4):**
+  - [x] Stage 1 (Red): Section Deep-Dive + Red Tester locked failing acceptance test + reproduction confirmation.
+  - [x] Stage 2 (Green): Green Solver CI pit-stop timeline against locked test + real linter/test output.
+  - [x] Stage 3 (Verified): 6-gate Mechanical PR Lock, Comprehension Check (`AskCard`), Verification Receipt, and Draft PR export.
+- [x] Verify end-to-end with `npm run verify`.
 
 ## Decision Log
 - 2026-12-10: Locked tech stack to Next.js (App Router) + TypeScript + Tailwind CSS v4 + `shadcn/ui` + Solid Glass (`deeplethe/solid-glass`) + Three.js (`@react-three/fiber` / `@react-three/drei`) + `@openai/codex-sdk` + Octokit + local SQLite/JSON persistence.

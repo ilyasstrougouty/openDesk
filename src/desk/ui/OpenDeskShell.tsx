@@ -11,7 +11,13 @@ import {
   type Desk,
   type EnrollDeskInput,
 } from "@/desk/types";
-import { MissionSchema, type Mission } from "@/mission/types";
+import {
+  MissionSchema,
+  type Mission,
+  type MissionWorkbenchSession,
+  type StartWorkbenchInput,
+} from "@/mission/types";
+import { MissionWorkbench } from "@/mission/ui/MissionWorkbench";
 import type { ScopedIssueCard } from "@/harness/types";
 import { UserProfileSchema, type UserProfile } from "@/profile/types";
 import { HomeDashboard } from "@/profile/ui/HomeDashboard";
@@ -62,6 +68,11 @@ export function OpenDeskShell() {
   const [dashboard, setDashboard] = useState<DashboardState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeDeskId, setActiveDeskId] = useState<string | null>(null);
+  const [workbenchInput, setWorkbenchInput] =
+    useState<StartWorkbenchInput | null>(null);
+  const [workbenchOrigin, setWorkbenchOrigin] = useState<"dashboard" | "desk">(
+    "dashboard",
+  );
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [removingDeskId, setRemovingDeskId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
@@ -143,6 +154,7 @@ export function OpenDeskShell() {
 
   const handleStepBackToDesk = useCallback(() => {
     setIsScannerOpen(false);
+    setWorkbenchInput(null);
     setActiveDeskId(null);
     setIsDashboardVisible(false);
     setViewMode("intro");
@@ -214,34 +226,76 @@ export function OpenDeskShell() {
     [showToast],
   );
 
+  const activeDesk =
+    dashboard && activeDeskId
+      ? (dashboard.desks.find((desk) => desk.id === activeDeskId) ?? null)
+      : null;
+
   const handleResumeMission = useCallback(
     (mission: Mission) => {
-      showToast(
-        "info",
-        `Mission #${mission.issueNumber} (${mission.stage.toUpperCase()} · ${mission.checksPassed}/${mission.checksTotal} checks) — full Workbench launches in Milestone 3.`,
+      const matchingDesk = dashboard?.desks.find(
+        (desk) => desk.id === mission.deskId,
       );
+      const repoUrl =
+        matchingDesk?.repoUrl ?? `https://github.com/${mission.repoFullName}`;
+
+      setWorkbenchOrigin("dashboard");
+      setWorkbenchInput({
+        deskId: mission.deskId,
+        repoFullName: mission.repoFullName,
+        repoUrl,
+        roleTitle: mission.roleTitle,
+        issueNumber: mission.issueNumber,
+        issueTitle: mission.title,
+        issueUrl: `${repoUrl}/issues/${mission.issueNumber}`,
+        blastRadiusFiles: mission.blastRadiusFiles,
+        suggestedTestCommand: "npm test",
+      });
     },
-    [showToast],
+    [dashboard],
   );
 
   const handleOpenDesk = useCallback((desk: Desk) => {
+    setWorkbenchInput(null);
     setActiveDeskId(desk.id);
   }, []);
 
   const handleStartMission = useCallback(
     (issue: ScopedIssueCard) => {
-      showToast(
-        "success",
-        `Mission #${issue.issueNumber} queued — Red → Green → Verified Workbench arrives in Milestone 3.`,
-      );
+      if (!activeDesk) return;
+      setWorkbenchOrigin("desk");
+      setWorkbenchInput({
+        deskId: activeDesk.id,
+        repoFullName: activeDesk.repoFullName,
+        repoUrl: activeDesk.repoUrl,
+        roleTitle: activeDesk.roleTitle,
+        issueNumber: issue.issueNumber,
+        issueTitle: issue.title,
+        issueUrl: issue.issueUrl,
+        blastRadiusFiles: issue.blastRadiusFiles,
+        suggestedTestCommand: issue.suggestedTestCommand,
+      });
     },
-    [showToast],
+    [activeDesk],
   );
 
-  const activeDesk =
-    dashboard && activeDeskId
-      ? (dashboard.desks.find((desk) => desk.id === activeDeskId) ?? null)
-      : null;
+  const handleBackFromWorkbench = useCallback(() => {
+    setWorkbenchInput(null);
+    if (workbenchOrigin === "dashboard") {
+      setActiveDeskId(null);
+    }
+  }, [workbenchOrigin]);
+
+  const handlePrExported = useCallback(
+    (session: MissionWorkbenchSession) => {
+      showToast(
+        "success",
+        `Draft PR exported for #${session.issueNumber} — all verification gates passed!`,
+      );
+      void fetchDashboard();
+    },
+    [showToast, fetchDashboard],
+  );
 
   if (viewMode === "intro") {
     return <DeskIntroScene onEnter={handleEnterDashboard} />;
@@ -254,7 +308,18 @@ export function OpenDeskShell() {
       }`}
     >
       {dashboard ? (
-        activeDesk ? (
+        workbenchInput ? (
+          <MissionWorkbench
+            initialInput={workbenchInput}
+            backLabel={
+              workbenchOrigin === "desk" && activeDesk
+                ? "Back to Desk"
+                : "Back to Dashboard"
+            }
+            onBack={handleBackFromWorkbench}
+            onPrExported={handlePrExported}
+          />
+        ) : activeDesk ? (
           <DeskView
             desk={activeDesk}
             onBack={() => setActiveDeskId(null)}
