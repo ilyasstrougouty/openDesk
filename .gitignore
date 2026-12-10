@@ -2,6 +2,9 @@
 .env
 .env.*
 
+# Local OpenDesk runtime state
+.opendesk-data/
+
 # OS & editor artifacts
 .DS_Store
 Thumbs.db

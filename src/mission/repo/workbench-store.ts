@@ -1,23 +1,32 @@
+import { readJsonFile, writeJsonFile } from "@/lib/json-store";
 import type { MissionWorkbenchSession } from "@/mission/types";
 
-interface WorkbenchGlobalState {
-  sessions: Map<string, MissionWorkbenchSession>;
-  testCommands: Map<string, string>;
+interface PersistedWorkbenchState {
+  sessions: Record<string, MissionWorkbenchSession>;
+  testCommands: Record<string, string>;
 }
 
-const GLOBAL_WORKBENCH_STORE_KEY = "__opendesk_workbench_store_v1__";
+const WORKBENCH_SESSIONS_FILE = "workbench-sessions.json";
 
-function getStoreState(): WorkbenchGlobalState {
-  const globalObj = globalThis as typeof globalThis & {
-    [GLOBAL_WORKBENCH_STORE_KEY]?: WorkbenchGlobalState;
+function readStoreState(): PersistedWorkbenchState {
+  const stored = readJsonFile<Partial<PersistedWorkbenchState> | null>(
+    WORKBENCH_SESSIONS_FILE,
+    null,
+  );
+  return {
+    sessions:
+      stored?.sessions && typeof stored.sessions === "object"
+        ? stored.sessions
+        : {},
+    testCommands:
+      stored?.testCommands && typeof stored.testCommands === "object"
+        ? stored.testCommands
+        : {},
   };
-  if (!globalObj[GLOBAL_WORKBENCH_STORE_KEY]) {
-    globalObj[GLOBAL_WORKBENCH_STORE_KEY] = {
-      sessions: new Map<string, MissionWorkbenchSession>(),
-      testCommands: new Map<string, string>(),
-    };
-  }
-  return globalObj[GLOBAL_WORKBENCH_STORE_KEY];
+}
+
+function writeStoreState(state: PersistedWorkbenchState): void {
+  writeJsonFile(WORKBENCH_SESSIONS_FILE, state);
 }
 
 function cloneSession(session: MissionWorkbenchSession): MissionWorkbenchSession {
@@ -42,22 +51,26 @@ function cloneSession(session: MissionWorkbenchSession): MissionWorkbenchSession
 }
 
 export function getSession(id: string): MissionWorkbenchSession | undefined {
-  const found = getStoreState().sessions.get(id);
+  const found = readStoreState().sessions[id];
   return found ? cloneSession(found) : undefined;
 }
 
 export function saveSession(
   session: MissionWorkbenchSession,
 ): MissionWorkbenchSession {
+  const state = readStoreState();
   const cloned = cloneSession(session);
-  getStoreState().sessions.set(cloned.id, cloned);
+  state.sessions[cloned.id] = cloned;
+  writeStoreState(state);
   return cloneSession(cloned);
 }
 
 export function getSessionTestCommand(id: string): string | undefined {
-  return getStoreState().testCommands.get(id);
+  return readStoreState().testCommands[id];
 }
 
 export function saveSessionTestCommand(id: string, command: string): void {
-  getStoreState().testCommands.set(id, command);
+  const state = readStoreState();
+  state.testCommands[id] = command;
+  writeStoreState(state);
 }

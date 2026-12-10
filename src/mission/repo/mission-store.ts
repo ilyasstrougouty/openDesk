@@ -1,4 +1,7 @@
+import { readJsonFile, writeJsonFile } from "@/lib/json-store";
 import type { Mission } from "@/mission/types";
+
+const MISSIONS_FILE = "missions.json";
 
 const SEEDED_MISSIONS: readonly Mission[] = [
   // 1 in_progress mission
@@ -141,5 +144,15 @@ function cloneMission(mission: Mission): Mission {
 }
 
 export function readMissions(): Mission[] {
+  const stored = readJsonFile<Mission[] | null>(MISSIONS_FILE, null);
+  if (Array.isArray(stored)) {
+    return stored.map(cloneMission);
+  }
   return SEEDED_MISSIONS.map(cloneMission);
+}
+
+export function writeMissions(missions: Mission[]): Mission[] {
+  const cloned = missions.map(cloneMission);
+  writeJsonFile(MISSIONS_FILE, cloned);
+  return cloned.map(cloneMission);
 }

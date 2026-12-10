@@ -1,4 +1,5 @@
-import type { ActivityDay, UserProfile } from "@/profile/types";
+import { readJsonFile, writeJsonFile } from "@/lib/json-store";
+import { UserProfileSchema, type ActivityDay, type UserProfile } from "@/profile/types";
 
 interface PrTemplate {
   roleTitle: "AI Engineer" | "Data Scientist" | "Frontend";
@@ -76,7 +77,7 @@ function formatUtcIsoDate(timestampMs: number): string {
   return `${year}-${month}-${day}`;
 }
 
-function countToLevel(count: number): 0 | 1 | 2 | 3 | 4 {
+export function countToLevel(count: number): 0 | 1 | 2 | 3 | 4 {
   if (count <= 0) return 0;
   if (count === 1) return 1;
   if (count === 2) return 2;
@@ -155,11 +156,29 @@ function buildDeterministicProfile(): UserProfile {
   };
 }
 
+const PROFILE_FILE = "profile.json";
 const CACHED_PROFILE: UserProfile = buildDeterministicProfile();
 
-export function readUserProfile(): UserProfile {
+function cloneProfile(profile: UserProfile): UserProfile {
   return {
-    ...CACHED_PROFILE,
-    heatmap: CACHED_PROFILE.heatmap.map((day) => ({ ...day })),
+    ...profile,
+    heatmap: profile.heatmap.map((day) => ({ ...day })),
   };
+}
+
+export function readUserProfile(): UserProfile {
+  const stored = readJsonFile<unknown>(PROFILE_FILE, null);
+  if (stored !== null) {
+    const parsed = UserProfileSchema.safeParse(stored);
+    if (parsed.success && parsed.data.heatmap.length === TOTAL_DAYS) {
+      return cloneProfile(parsed.data);
+    }
+  }
+  return cloneProfile(CACHED_PROFILE);
+}
+
+export function writeUserProfile(profile: UserProfile): UserProfile {
+  const parsed = UserProfileSchema.parse(profile);
+  writeJsonFile(PROFILE_FILE, parsed);
+  return cloneProfile(parsed);
 }

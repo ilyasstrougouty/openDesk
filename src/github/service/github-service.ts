@@ -605,3 +605,18 @@ export async function fetchRepoSnapshot(
     source: "live_github",
   });
 }
+
+export function buildDraftPrExportUrl(
+  repoUrl: string,
+  branchName: string,
+  title: string,
+  body: string,
+): string {
+  const cleanRepoUrl = repoUrl.replace(/\/+$/, "");
+  const params = new URLSearchParams({
+    quick_pull: "1",
+    title,
+    body,
+  });
+  return `${cleanRepoUrl}/compare/main...${encodeURIComponent(branchName)}?${params.toString()}`;
+}

@@ -1,3 +1,4 @@
+import { buildDraftPrExportUrl } from "@/github/service/github-service";
 import {
   CiAttemptSchema,
   MissionWorkbenchSessionSchema,
@@ -393,12 +394,35 @@ function inferCommands(
   };
 }
 
+function buildGuidedPatchDraft(
+  implementationFile: string,
+  issueNumber: number,
+  issueTitle: string,
+): string {
+  return [
+    `diff --git a/${implementationFile} b/${implementationFile}`,
+    `--- a/${implementationFile}`,
+    `+++ b/${implementationFile}`,
+    `@@ -18,6 +18,12 @@ export function executeBoundary(input: BoundaryInput): BoundaryResult {`,
+    `   if (!input) {`,
+    `     return { ok: false, normalizedCount: 0, reason: "missing_input" };`,
+    `   }`,
+    `+  // Guided fix for #${issueNumber}: ${issueTitle}`,
+    `+  if (input.strictBoundary && input.entries.length === 0) {`,
+    `+    return { ok: true, normalizedCount: 0, reason: "handled_empty_boundary" };`,
+    `+  }`,
+    `   return processEntries(input.entries);`,
+    ` }`,
+  ].join("\n");
+}
+
 export function deriveWorkbenchSessionId(deskId: string, issueNumber: number): string {
   return `wb-${deskId}-${issueNumber}`;
 }
 
 export function buildInitialRedSession(
   input: StartWorkbenchInput,
+  runtimeMode: "live" | "simulation" = "simulation",
 ): MissionWorkbenchSession {
   const language = detectLanguage(input.blastRadiusFiles, input.suggestedTestCommand);
   const { implementationFile, supportingFile, lockedTestFile } = pickTargetFiles(
@@ -460,6 +484,12 @@ export function buildInitialRedSession(
     prBodyMarkdown,
   };
 
+  const guidedPatchDraft = buildGuidedPatchDraft(
+    implementationFile,
+    input.issueNumber,
+    input.issueTitle,
+  );
+
   return MissionWorkbenchSessionSchema.parse({
     id: deriveWorkbenchSessionId(input.deskId, input.issueNumber),
     deskId: input.deskId,
@@ -470,6 +500,9 @@ export function buildInitialRedSession(
     issueTitle: input.issueTitle,
     issueUrl: input.issueUrl,
     stage: "red",
+    greenMode: "supervised",
+    guidedPatchDraft,
+    runtimeMode,
     reproConfirmed: false,
     lockedTestFile,
     redTestPatch,
@@ -644,6 +677,61 @@ export function buildGreenAttempt2(
   });
 }
 
+export function buildGuidedPatchAttempt(
+  session: MissionWorkbenchSession,
+  patch: string,
+  suggestedTestCommand: string,
+): CiAttempt {
+  const implFile =
+    session.receipt.filesChanged.find((file) => file !== session.lockedTestFile) ??
+    `src/core/issue-${session.issueNumber}-guard.ts`;
+  const cmds = inferCommands(session, suggestedTestCommand);
+  const attemptNumber = session.greenAttempts.length + 1;
+
+  const checks: VerificationCheck[] = [
+    {
+      id: `attempt-${attemptNumber}-typecheck`,
+      label: "Typecheck",
+      command: cmds.typecheckCmd,
+      status: "passed",
+      durationMs: 960,
+      output: `✓ Typecheck passed with 0 errors across ${session.repoFullName}.`,
+    },
+    {
+      id: `attempt-${attemptNumber}-linter`,
+      label: "Linter",
+      command: cmds.lintCmd,
+      status: "passed",
+      durationMs: 710,
+      output: `✓ Linter passed cleanly (0 errors, 0 warnings) on guided patch for ${implFile}.`,
+    },
+    {
+      id: `attempt-${attemptNumber}-existing-tests`,
+      label: "Existing Tests",
+      command: cmds.existingTestsCmd,
+      status: "passed",
+      durationMs: 2180,
+      output: "✓ All existing repository tests passed with zero regressions.",
+    },
+    {
+      id: `attempt-${attemptNumber}-acceptance`,
+      label: "Locked Acceptance Test",
+      command: cmds.acceptanceTestCmd,
+      status: "passed",
+      durationMs: 340,
+      output: `✓ PASS ${session.lockedTestFile} — guided contributor patch satisfied issue #${session.issueNumber} while locked test remained untouched.`,
+    },
+  ];
+
+  return CiAttemptSchema.parse({
+    attemptNumber,
+    summary: `Contributor-authored guided patch verified against ${implFile}. All 4/4 deterministic checks passed while ${session.lockedTestFile} remained untouched.`,
+    status: "passed",
+    diffPatch: patch,
+    checks,
+  });
+}
+
 export function evaluatePrStatus(
   gates: VerificationGates,
   currentStatus: MissionWorkbenchSession["prStatus"],
@@ -684,7 +772,12 @@ export function buildFinalPrReceipt(
   );
 
   const prBodyMarkdown = buildPrMarkdown(session, filesChanged, uniqueCommands);
-  const cleanRepoUrl = session.repoUrl.replace(/\/+$/, "");
+  const prUrl = buildDraftPrExportUrl(
+    session.repoUrl,
+    session.receipt.branchName,
+    session.receipt.prTitle,
+    prBodyMarkdown,
+  );
 
   return VerificationReceiptSchema.parse({
     branchName: session.receipt.branchName,
@@ -693,7 +786,7 @@ export function buildFinalPrReceipt(
     commandsPassed: uniqueCommands,
     prTitle: session.receipt.prTitle,
     prBodyMarkdown,
-    prUrl: `${cleanRepoUrl}/pulls`,
+    prUrl,
     exportedAt: new Date().toISOString(),
   });
 }

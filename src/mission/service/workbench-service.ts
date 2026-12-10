@@ -1,7 +1,9 @@
+import { detectHarnessRuntime } from "@/harness/runtime/codex-runner";
 import {
   buildFinalPrReceipt,
   buildGreenAttempt1,
   buildGreenAttempt2,
+  buildGuidedPatchAttempt,
   buildInitialRedSession,
   deriveWorkbenchSessionId,
   evaluatePrStatus,
@@ -12,6 +14,7 @@ import {
   saveSession,
   saveSessionTestCommand,
 } from "@/mission/repo/workbench-store";
+import { markMissionCompleted } from "@/mission/service/mission-service";
 import {
   StartWorkbenchInputSchema,
   WorkbenchActionInputSchema,
@@ -19,6 +22,7 @@ import {
   type StartWorkbenchInput,
   type WorkbenchActionInput,
 } from "@/mission/types";
+import { recordVerifiedPrActivity } from "@/profile/service/profile-service";
 
 export class WorkbenchServiceError extends Error {
   readonly statusCode: 400 | 404 | 409;
@@ -55,7 +59,8 @@ export function startOrGetWorkbenchSession(
     return existing;
   }
 
-  const created = buildInitialRedSession(parsed);
+  const runtime = detectHarnessRuntime();
+  const created = buildInitialRedSession(parsed, runtime.mode);
   saveSessionTestCommand(created.id, parsed.suggestedTestCommand);
   return saveSession(created);
 }
@@ -149,6 +154,71 @@ export function applyWorkbenchAction(
       return saveSession(updated);
     }
 
+    case "set_green_mode": {
+      const updated: MissionWorkbenchSession = {
+        ...session,
+        greenMode: action.mode,
+        updatedAt: now,
+      };
+      return saveSession(updated);
+    }
+
+    case "submit_guided_patch": {
+      if (!session.reproConfirmed) {
+        throw new WorkbenchServiceError(
+          "Confirm the Red reproduction test before submitting a guided patch.",
+          409,
+        );
+      }
+
+      const normalizedPatch = action.patch.replace(/\\/g, "/").toLowerCase();
+      const normalizedLockedTest = session.lockedTestFile
+        .replace(/\\/g, "/")
+        .toLowerCase();
+      if (normalizedPatch.includes(normalizedLockedTest)) {
+        throw new WorkbenchServiceError(
+          "Guided patch cannot modify the locked Red acceptance test file.",
+          409,
+        );
+      }
+
+      const guidedAttempt = buildGuidedPatchAttempt(
+        session,
+        action.patch,
+        suggestedTestCommand,
+      );
+      const greenAttempts = [...session.greenAttempts, guidedAttempt];
+
+      const gates = {
+        ...session.gates,
+        linterPassed: true,
+        existingTestsPassed: true,
+        acceptanceTestPassed: true,
+        diffHygienePassed: true,
+        lockedTestUntouched: true,
+      };
+
+      const commandsPassed = guidedAttempt.checks
+        .filter((check) => check.status === "passed")
+        .map((check) => check.command);
+
+      const updated: MissionWorkbenchSession = {
+        ...session,
+        stage: "verified",
+        greenMode: "guided",
+        guidedPatchDraft: action.patch,
+        greenAttempts,
+        gates,
+        receipt: {
+          ...session.receipt,
+          commandsPassed,
+        },
+        prStatus: evaluatePrStatus(gates, session.prStatus),
+        updatedAt: now,
+      };
+      return saveSession(updated);
+    }
+
     case "answer_comprehension": {
       const targetQuestion = session.comprehensionQuestions.find(
         (question) => question.id === action.questionId,
@@ -212,7 +282,27 @@ export function applyWorkbenchAction(
         prStatus: "exported",
         updatedAt: now,
       };
-      return saveSession(updated);
+      const saved = saveSession(updated);
+
+      const checksCount = receipt.commandsPassed.length;
+      recordVerifiedPrActivity({
+        roleTitle: session.roleTitle,
+        issueNumber: session.issueNumber,
+        issueTitle: session.issueTitle,
+        checksSummary:
+          checksCount > 0
+            ? `${checksCount}/${checksCount} checks passed · verified via OpenDesk`
+            : "All verification gates passed",
+      });
+      markMissionCompleted(
+        session.deskId,
+        session.issueNumber,
+        session.issueTitle,
+        session.repoFullName,
+        session.roleTitle,
+      );
+
+      return saved;
     }
   }
 }

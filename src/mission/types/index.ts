@@ -78,6 +78,19 @@ export const VerificationReceiptSchema = z.object({
 
 export type VerificationReceipt = z.infer<typeof VerificationReceiptSchema>;
 
+export const GreenModeSchema = z.enum(["supervised", "guided"]);
+export type GreenMode = z.infer<typeof GreenModeSchema>;
+
+export const HarnessRuntimeInfoSchema = z.object({
+  codexAvailable: z.boolean(),
+  liveCodexEnabled: z.boolean(),
+  githubTokenConfigured: z.boolean(),
+  mode: z.enum(["live", "simulation"]),
+  sandboxRoot: z.string(),
+});
+
+export type HarnessRuntimeInfo = z.infer<typeof HarnessRuntimeInfoSchema>;
+
 export const MissionWorkbenchSessionSchema = z.object({
   id: z.string(),
   deskId: z.string(),
@@ -88,6 +101,9 @@ export const MissionWorkbenchSessionSchema = z.object({
   issueTitle: z.string(),
   issueUrl: z.string().url(),
   stage: PipelineStageSchema,
+  greenMode: GreenModeSchema.default("supervised"),
+  guidedPatchDraft: z.string().default(""),
+  runtimeMode: z.enum(["live", "simulation"]).default("simulation"),
   reproConfirmed: z.boolean(),
   lockedTestFile: z.string(),
   redTestPatch: z.string(),
@@ -123,6 +139,14 @@ export type StartWorkbenchInput = z.infer<typeof StartWorkbenchInputSchema>;
 export const WorkbenchActionInputSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("confirm_repro") }),
   z.object({ action: z.literal("run_green_loop") }),
+  z.object({
+    action: z.literal("set_green_mode"),
+    mode: GreenModeSchema,
+  }),
+  z.object({
+    action: z.literal("submit_guided_patch"),
+    patch: z.string().min(10, "Patch must include at least one concrete code edit."),
+  }),
   z.object({
     action: z.literal("answer_comprehension"),
     questionId: z.string().min(1),

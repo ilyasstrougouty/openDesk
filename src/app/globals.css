@@ -112,12 +112,13 @@
   cursor: pointer;
 }
 
-.segmented-item:hover:not([aria-current="page"]) {
+.segmented-item:hover:not([aria-current="page"]):not([aria-pressed="true"]) {
   color: var(--foreground);
   background: rgba(255, 255, 255, 0.05);
 }
 
-.segmented-item[aria-current="page"] {
+.segmented-item[aria-current="page"],
+.segmented-item[aria-pressed="true"] {
   background: #ecece6;
   color: #111315;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);

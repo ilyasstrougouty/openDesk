@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getCuratedRepos, listDesks } from "@/desk/service/desk-service";
+import { detectHarnessRuntime } from "@/harness/runtime/codex-runner";
 import { getActiveMission, listMissions } from "@/mission/service/mission-service";
 import { getProfile } from "@/profile/service/profile-service";
 
@@ -10,6 +11,7 @@ export async function GET(): Promise<NextResponse> {
   const activeMission = getActiveMission();
   const missions = listMissions();
   const curatedRepos = getCuratedRepos();
+  const runtime = detectHarnessRuntime();
 
   return NextResponse.json({
     profile,
@@ -17,5 +19,6 @@ export async function GET(): Promise<NextResponse> {
     activeMission,
     missions,
     curatedRepos,
+    runtime,
   });
 }

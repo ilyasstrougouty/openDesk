@@ -12,7 +12,9 @@ import {
   type EnrollDeskInput,
 } from "@/desk/types";
 import {
+  HarnessRuntimeInfoSchema,
   MissionSchema,
+  type HarnessRuntimeInfo,
   type Mission,
   type MissionWorkbenchSession,
   type StartWorkbenchInput,
@@ -42,6 +44,7 @@ const DashboardPayloadSchema = z.object({
   activeMission: MissionSchema.nullable().optional(),
   missions: z.array(MissionSchema),
   curatedRepos: z.array(CuratedRepoSchema),
+  runtime: HarnessRuntimeInfoSchema.optional(),
 });
 
 const DesksMutationResponseSchema = z.object({
@@ -54,6 +57,7 @@ interface DashboardState {
   desks: Desk[];
   missions: Mission[];
   curatedRepos: CuratedRepo[];
+  runtime?: HarnessRuntimeInfo;
 }
 
 interface ToastNotice {
@@ -125,6 +129,7 @@ export function OpenDeskShell() {
         desks: parsed.data.desks,
         missions: parsed.data.missions,
         curatedRepos: parsed.data.curatedRepos,
+        runtime: parsed.data.runtime,
       });
     } catch (error) {
       setLoadError(
@@ -284,7 +289,8 @@ export function OpenDeskShell() {
     if (workbenchOrigin === "dashboard") {
       setActiveDeskId(null);
     }
-  }, [workbenchOrigin]);
+    void fetchDashboard();
+  }, [workbenchOrigin, fetchDashboard]);
 
   const handlePrExported = useCallback(
     (session: MissionWorkbenchSession) => {
@@ -331,6 +337,7 @@ export function OpenDeskShell() {
               profile={dashboard.profile}
               desks={dashboard.desks}
               missions={dashboard.missions}
+              runtime={dashboard.runtime}
               isRemovingDeskId={removingDeskId}
               onOpenScanner={() => setIsScannerOpen(true)}
               onStepBackToDesk={handleStepBackToDesk}

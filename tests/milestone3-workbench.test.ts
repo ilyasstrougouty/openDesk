@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { POST as postWorkbenchAction } from "@/app/api/missions/workbench/[id]/action/route";
 import { POST as startWorkbench } from "@/app/api/missions/workbench/route";
@@ -38,6 +41,26 @@ function buildActionRequest(sessionId: string, payload: unknown) {
 }
 
 describe("Milestone 3: Red -> Green -> Verified Workbench & Mechanical PR Lock", () => {
+  let tempDataDir = "";
+  let previousDataDir: string | undefined;
+
+  beforeAll(() => {
+    previousDataDir = process.env.OPENDESK_DATA_DIR;
+    tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "opendesk-m3-test-"));
+    process.env.OPENDESK_DATA_DIR = tempDataDir;
+  });
+
+  afterAll(() => {
+    if (previousDataDir === undefined) {
+      delete process.env.OPENDESK_DATA_DIR;
+    } else {
+      process.env.OPENDESK_DATA_DIR = previousDataDir;
+    }
+    if (tempDataDir) {
+      fs.rmSync(tempDataDir, { recursive: true, force: true });
+    }
+  });
+
   it("executes the full Red -> Green -> Verified pipeline and enforces the mechanical PR lock", async () => {
     // 1. Start workbench session at Red stage
     const startRes = await startWorkbench(buildStartRequest(9042));

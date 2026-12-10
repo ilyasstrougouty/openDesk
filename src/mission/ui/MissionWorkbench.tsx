@@ -5,10 +5,12 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Bot,
   Check,
   CheckCircle2,
   ChevronDown,
   Circle,
+  Code2,
   Copy,
   ExternalLink,
   FileCode2,
@@ -237,6 +239,8 @@ export function MissionWorkbench({
   const [isInitializing, setIsInitializing] = useState(true);
   const [initError, setInitError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [guidedPatchError, setGuidedPatchError] = useState<string | null>(null);
+  const [draftPatch, setDraftPatch] = useState<string>("");
   const [pendingAction, setPendingAction] = useState<
     WorkbenchActionInput["action"] | null
   >(null);
@@ -262,6 +266,7 @@ export function MissionWorkbench({
     setIsInitializing(true);
     setInitError(null);
     setActionError(null);
+    setGuidedPatchError(null);
 
     try {
       const response = await fetch("/api/missions/workbench", {
@@ -289,6 +294,7 @@ export function MissionWorkbench({
       }
 
       setSession(parsed);
+      setDraftPatch(parsed.guidedPatchDraft);
       setViewedStage(parsed.stage);
       previousStageRef.current = parsed.stage;
       if (parsed.greenAttempts.length > 0) {
@@ -330,6 +336,12 @@ export function MissionWorkbench({
       if (!session || pendingAction !== null) return;
 
       setActionError(null);
+      if (
+        payload.action === "submit_guided_patch" ||
+        payload.action === "set_green_mode"
+      ) {
+        setGuidedPatchError(null);
+      }
       setPendingAction(payload.action);
 
       try {
@@ -362,6 +374,11 @@ export function MissionWorkbench({
 
         const prevAttemptCount = session.greenAttempts.length;
         setSession(updated);
+        if (updated.guidedPatchDraft) {
+          setDraftPatch((prev) =>
+            prev.trim().length === 0 ? updated.guidedPatchDraft : prev,
+          );
+        }
 
         // Auto-select latest CI attempt when a new attempt is appended
         if (updated.greenAttempts.length > prevAttemptCount) {
@@ -373,12 +390,15 @@ export function MissionWorkbench({
         // Advance viewed stage automatically when pipeline stage progresses
         if (previousStageRef.current !== updated.stage) {
           previousStageRef.current = updated.stage;
-          // If the user just ran the green loop and it passed, stay on Green briefly
-          // so they can inspect the green pit-stop and click "Proceed to Verified Gate ->",
-          // unless they confirmed repro (red -> green) which should immediately enter Green.
+          // If the user just ran the green loop or submitted a guided patch and it passed,
+          // stay on Green briefly so they can inspect the green checks and click
+          // "Proceed to Verified Gate ->", unless they confirmed repro (red -> green).
           if (payload.action === "confirm_repro") {
             setViewedStage("green");
-          } else if (payload.action !== "run_green_loop") {
+          } else if (
+            payload.action !== "run_green_loop" &&
+            payload.action !== "submit_guided_patch"
+          ) {
             setViewedStage(updated.stage);
           }
         }
@@ -392,11 +412,15 @@ export function MissionWorkbench({
           onPrExported?.(updated);
         }
       } catch (err) {
-        setActionError(
+        const message =
           err instanceof Error
             ? err.message
-            : "Could not complete workbench action.",
-        );
+            : "Could not complete workbench action.";
+        if (payload.action === "submit_guided_patch") {
+          setGuidedPatchError(message);
+        } else {
+          setActionError(message);
+        }
       } finally {
         setPendingAction(null);
       }
@@ -808,7 +832,7 @@ export function MissionWorkbench({
                 aria-label="Stage 2: Green Fix and CI Pit-Stop Loop"
                 className="space-y-6"
               >
-                {/* Top Status & Locked Red Test Invariant Banner */}
+                {/* Top Status, Mode Switch & Locked Red Test Invariant Banner */}
                 <div className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -828,32 +852,327 @@ export function MissionWorkbench({
                       </span>
                     </div>
                     <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                      CI Pit-Stop Loop Against Locked Acceptance Test
+                      {session.greenMode === "guided"
+                        ? "Guided Patch Editor Against Locked Acceptance Test"
+                        : "CI Pit-Stop Loop Against Locked Acceptance Test"}
                     </h2>
                   </div>
 
-                  {/* Prominent Mechanical Badge: Locked Red Test Untouched */}
-                  <div
-                    className={cn(
-                      "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 font-mono text-xs font-medium ring-1 ring-inset",
-                      session.gates.lockedTestUntouched
-                        ? "bg-emerald-500/12 text-emerald-300 ring-emerald-400/30"
-                        : "bg-destructive/15 text-destructive ring-destructive/30",
-                    )}
-                  >
-                    <ShieldCheck
-                      className="size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      {session.gates.lockedTestUntouched
-                        ? "Locked Red Test: Untouched ✓"
-                        : "Warning: Locked Red Test Modified"}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {/* Compact Segmented Mode Switch */}
+                    <div
+                      role="group"
+                      aria-label="Stage 2 Green learning mode"
+                      className="segmented-dock"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={session.greenMode === "supervised"}
+                        disabled={pendingAction !== null}
+                        onClick={() => {
+                          if (session.greenMode !== "supervised") {
+                            void dispatchAction({
+                              action: "set_green_mode",
+                              mode: "supervised",
+                            });
+                          }
+                        }}
+                        className="segmented-item whitespace-nowrap text-xs disabled:opacity-60"
+                      >
+                        <Bot className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>Supervised Codex</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={session.greenMode === "guided"}
+                        disabled={pendingAction !== null}
+                        onClick={() => {
+                          if (session.greenMode !== "guided") {
+                            void dispatchAction({
+                              action: "set_green_mode",
+                              mode: "guided",
+                            });
+                          }
+                        }}
+                        className="segmented-item whitespace-nowrap text-xs disabled:opacity-60"
+                      >
+                        <Code2
+                          className="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>Guided Editor</span>
+                      </button>
+                    </div>
+
+                    {/* Prominent Mechanical Badge: Locked Red Test Untouched */}
+                    <div
+                      className={cn(
+                        "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 font-mono text-xs font-medium ring-1 ring-inset",
+                        session.gates.lockedTestUntouched
+                          ? "bg-emerald-500/12 text-emerald-300 ring-emerald-400/30"
+                          : "bg-destructive/15 text-destructive ring-destructive/30",
+                      )}
+                    >
+                      <ShieldCheck
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {session.gates.lockedTestUntouched
+                          ? "Locked Red Test: Untouched ✓"
+                          : "Warning: Locked Red Test Modified"}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Horizontal CI Pit-Stop Timeline */}
+                {session.greenMode === "guided" ? (
+                  <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                    {/* Left 7 Cols: Solid Glass Guided Patch Editor */}
+                    <div className="bg-card space-y-4 rounded-2xl p-5 lg:col-span-7">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="space-y-0.5">
+                          <h3 className="text-sm font-semibold tracking-tight text-foreground">
+                            Guided Patch Editor
+                          </h3>
+                          <p className="text-xs text-muted-foreground">
+                            Write or refine the implementation patch yourself
+                            and verify it against the locked acceptance test.
+                          </p>
+                        </div>
+                        <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                          {draftPatch ? draftPatch.split("\n").length : 0} lines
+                        </span>
+                      </div>
+
+                      {/* Inline Locked Red Test Invariant Notice */}
+                      <div className="flex items-start gap-2.5 rounded-xl bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200 ring-1 ring-inset ring-amber-400/25">
+                        <Lock
+                          className="mt-0.5 size-3.5 shrink-0 text-amber-300"
+                          aria-hidden="true"
+                        />
+                        <p className="leading-relaxed">
+                          Locked Red Test (
+                          <code className="font-mono text-amber-100">
+                            {session.lockedTestFile}
+                          </code>
+                          ) is protected — edits to it will be rejected by the
+                          harness.
+                        </p>
+                      </div>
+
+                      {/* Opaque Monospace Code Frame */}
+                      <div
+                        data-glass="opaque"
+                        className="overflow-hidden rounded-xl bg-background/95 ring-1 ring-inset ring-white/[0.1] shadow-[inset_0_1px_0_var(--glass-rim),0_10px_28px_-14px_var(--glass-shade)]"
+                      >
+                        <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.03] px-3.5 py-2 font-mono text-[11px] text-muted-foreground">
+                          <span className="inline-flex items-center gap-1.5 text-foreground/90">
+                            <FileCode2
+                              className="size-3.5 text-brand"
+                              aria-hidden="true"
+                            />
+                            <span>Unified Patch Draft</span>
+                          </span>
+                          <span>monospace · spellcheck off</span>
+                        </div>
+                        <textarea
+                          aria-label="Guided patch editor"
+                          spellCheck={false}
+                          rows={16}
+                          value={draftPatch}
+                          onChange={(event) => {
+                            setDraftPatch(event.target.value);
+                            if (guidedPatchError) setGuidedPatchError(null);
+                          }}
+                          placeholder="--- a/src/...\n+++ b/src/...\n@@ -1,3 +1,5 @@"
+                          className="block min-h-[320px] w-full resize-y bg-transparent p-4 font-mono text-xs leading-relaxed text-foreground placeholder:text-muted-foreground/50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
+                        />
+                      </div>
+
+                      {/* Inline 409 / Validation Error Alert */}
+                      {guidedPatchError ? (
+                        <div
+                          role="alert"
+                          className="flex items-start justify-between gap-3 rounded-xl bg-destructive/14 px-3.5 py-3 text-xs text-destructive ring-1 ring-inset ring-destructive/30"
+                        >
+                          <div className="flex items-start gap-2">
+                            <AlertTriangle
+                              className="mt-0.5 size-4 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span className="leading-relaxed">
+                              {guidedPatchError}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setGuidedPatchError(null)}
+                            className="shrink-0 rounded-md bg-destructive/20 px-2 py-1 font-medium text-destructive transition-colors hover:bg-destructive/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                          >
+                            Dismiss
+                          </button>
+                        </div>
+                      ) : null}
+
+                      {/* Submit Guided Patch CTA */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <span className="font-mono text-[11px] text-muted-foreground">
+                          Validates diff hygiene, linter &amp; locked Red test
+                        </span>
+                        <button
+                          type="button"
+                          disabled={
+                            pendingAction !== null ||
+                            draftPatch.trim().length < 10
+                          }
+                          onClick={() =>
+                            void dispatchAction({
+                              action: "submit_guided_patch",
+                              patch: draftPatch,
+                            })
+                          }
+                          className="moss-pill text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          <span>
+                            {pendingAction === "submit_guided_patch"
+                              ? "Running Verification Checks…"
+                              : "Run Verification Checks on My Patch"}
+                          </span>
+                          <span className="moss-pill-well" aria-hidden="true">
+                            {pendingAction === "submit_guided_patch" ? (
+                              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+                            ) : (
+                              <Play className="size-3.5 fill-current" />
+                            )}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Right 5 Cols: Guided Verification Checks & Proceed Gate */}
+                    <div className="space-y-4 lg:col-span-5">
+                      {latestAttempt ? (
+                        <>
+                          <div className="bg-card space-y-3 rounded-2xl p-5">
+                            <div className="flex items-center justify-between gap-2">
+                              <h3 className="text-sm font-semibold tracking-tight text-foreground">
+                                Verification Checks
+                              </h3>
+                              <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                                {
+                                  latestAttempt.checks.filter(
+                                    (c) => c.status === "passed",
+                                  ).length
+                                }
+                                /{latestAttempt.checks.length} passed
+                              </span>
+                            </div>
+
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                              {latestAttempt.summary}
+                            </p>
+
+                            {latestAttempt.status === "failed" &&
+                            latestAttempt.stderrExcerpt ? (
+                              <div
+                                data-glass="opaque"
+                                className="overflow-hidden rounded-xl bg-background/95 ring-1 ring-inset ring-destructive/35"
+                              >
+                                <div className="flex items-center justify-between gap-2 border-b border-destructive/20 bg-destructive/10 px-3 py-1.5">
+                                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-destructive">
+                                    <AlertTriangle
+                                      className="size-3"
+                                      aria-hidden="true"
+                                    />
+                                    {latestAttempt.failedCheckLabel ??
+                                      "CI Check Failed"}
+                                  </span>
+                                </div>
+                                <pre className="max-h-40 overflow-auto p-3 font-mono text-[11px] leading-relaxed text-rose-200/95">
+                                  <code>{latestAttempt.stderrExcerpt}</code>
+                                </pre>
+                              </div>
+                            ) : null}
+
+                            <div className="space-y-2">
+                              {latestAttempt.checks.map((check) => (
+                                <CheckStepRow
+                                  key={`guided-${latestAttempt.attemptNumber}-${check.id}`}
+                                  check={check}
+                                  defaultExpanded={check.status === "failed"}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          {latestAttempt.status === "passed" ? (
+                            <div className="glass-panel space-y-3 rounded-2xl p-5">
+                              <div className="flex items-center gap-2 text-xs font-medium text-success">
+                                <CheckCircle2
+                                  className="size-4 shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  Guided patch passed all local verification
+                                  checks and the locked Red test.
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setViewedStage("verified")}
+                                className="moss-pill w-full justify-between text-sm font-medium"
+                              >
+                                <span>Proceed to Verified Gate →</span>
+                                <span
+                                  className="moss-pill-well"
+                                  aria-hidden="true"
+                                >
+                                  <ArrowRight className="size-4" />
+                                </span>
+                              </button>
+                            </div>
+                          ) : null}
+                        </>
+                      ) : (
+                        <div className="bg-card space-y-3 rounded-2xl p-5">
+                          <h3 className="text-sm font-semibold tracking-tight text-foreground">
+                            Harness Verification Gates
+                          </h3>
+                          <p className="text-xs leading-relaxed text-muted-foreground">
+                            Submit your patch to run the repository&apos;s
+                            mechanical verification checks:
+                          </p>
+                          <ul className="space-y-2 font-mono text-xs text-foreground/85">
+                            <li className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-inset ring-white/[0.06]">
+                              <ShieldCheck
+                                className="size-3.5 shrink-0 text-emerald-300"
+                                aria-hidden="true"
+                              />
+                              <span>Locked Red Test Integrity</span>
+                            </li>
+                            <li className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-inset ring-white/[0.06]">
+                              <Terminal
+                                className="size-3.5 shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                              <span>Formatter, Linter &amp; Typecheck</span>
+                            </li>
+                            <li className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-inset ring-white/[0.06]">
+                              <CheckCircle2
+                                className="size-3.5 shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                              <span>Existing Suite + Acceptance Test</span>
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {/* Horizontal CI Pit-Stop Timeline */}
                 {session.greenAttempts.length > 0 ? (
                   <div
                     role="group"
@@ -1116,6 +1435,8 @@ export function MissionWorkbench({
                       </span>
                     </button>
                   </div>
+                )}
+                  </>
                 )}
               </section>
             ) : null}

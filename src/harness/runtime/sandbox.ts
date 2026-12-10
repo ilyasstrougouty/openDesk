@@ -5,8 +5,12 @@ import path from "node:path";
 const SANDBOX_ROOT_DIR = "opendesk-sandboxes";
 const SAFE_SEGMENT_REGEX = /^[A-Za-z0-9._-]+$/;
 
-function getSandboxBaseDir(): string {
+export function getSandboxRootDir(): string {
   return path.resolve(os.tmpdir(), SANDBOX_ROOT_DIR);
+}
+
+function getSandboxBaseDir(): string {
+  return getSandboxRootDir();
 }
 
 function sanitizeRepoSlug(repoFullName: string): string {

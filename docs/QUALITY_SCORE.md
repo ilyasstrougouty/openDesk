@@ -12,8 +12,8 @@ Tracks the engineering health of each domain and architectural layer over time. 
 
 | Domain | Architecture | Tests | Docs | Reliability | Grade | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `profile` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | Dashboard, Role-filterable heatmap, deterministic store |
-| `desk` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | 3D Desk intro, Role Scanner, Desk enrollment API |
-| `mission` | Clean (`arch-lint` ✓) | Unit + API ✓ | Spec ready | Solid | A | Full Screen 4 `Red → Green → Verified` workbench, DiffViewer, PR Lock |
-| `harness` | Clean (`arch-lint` ✓) | Unit + API ✓ | Design ready | Solid | A | Sandbox guard, Scout recon, and 4-role Red/Green/Reviewer pipeline |
-| `github` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | Live GitHub REST snapshot client with graceful curated fallback |
+| `profile` | Clean (`arch-lint` ✓) | Unit + Persistence ✓ | Spec ready | Solid | A | Dashboard, Role-filterable heatmap, live PR activity persistence |
+| `desk` | Clean (`arch-lint` ✓) | Unit + Persistence ✓ | Spec ready | Solid | A | Sunlit 3D Studio Desk, Role Scanner, persistent Desk enrollment |
+| `mission` | Clean (`arch-lint` ✓) | Unit + API ✓ | Spec ready | Solid | A | Screen 4 `Red → Green → Verified` workbench, Guided Editor, PR Lock |
+| `harness` | Clean (`arch-lint` ✓) | Unit + API ✓ | Design ready | Solid | A | Sandbox guard, headless Codex runner, Scout & 4-role pipeline |
+| `github` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | A | Live GitHub REST snapshot client + pre-filled Draft PR export |

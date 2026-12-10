@@ -17,7 +17,11 @@ import {
   Trash2,
 } from "lucide-react";
 import type { Desk, RoleAccent } from "@/desk/types";
-import type { Mission, PipelineStage } from "@/mission/types";
+import type {
+  HarnessRuntimeInfo,
+  Mission,
+  PipelineStage,
+} from "@/mission/types";
 import type { UserProfile } from "@/profile/types";
 import { ActivityHeatmap } from "@/profile/ui/ActivityHeatmap";
 import { cn } from "@/lib/cn";
@@ -26,6 +30,7 @@ export interface HomeDashboardProps {
   profile: UserProfile;
   desks: Desk[];
   missions: Mission[];
+  runtime?: HarnessRuntimeInfo;
   isRemovingDeskId: string | null;
   onOpenScanner: () => void;
   onStepBackToDesk: () => void;
@@ -118,6 +123,7 @@ export function HomeDashboard({
   profile,
   desks,
   missions,
+  runtime,
   isRemovingDeskId,
   onOpenScanner,
   onStepBackToDesk,
@@ -159,7 +165,7 @@ export function HomeDashboard({
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Top Bar */}
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <span
               className="inline-block size-2.5 rounded-full bg-success"
               aria-hidden="true"
@@ -167,8 +173,35 @@ export function HomeDashboard({
             <span className="text-base font-semibold tracking-tight text-foreground">
               OpenDesk
             </span>
-            <span className="hidden rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline-block">
-              v1 workbench
+            <span
+              title={
+                runtime?.mode === "live"
+                  ? `Connected to live Codex CLI harness (sandbox: ${runtime.sandboxRoot})`
+                  : "Running in deterministic local simulation mode"
+              }
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[11px] font-medium ring-1 ring-inset",
+                runtime?.mode === "live"
+                  ? "bg-emerald-500/12 text-emerald-300 ring-emerald-400/25"
+                  : "bg-white/[0.06] text-muted-foreground ring-white/[0.08]",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "size-1.5 shrink-0 rounded-full",
+                  runtime?.mode === "live" ? "bg-emerald-400" : "bg-teal-400",
+                )}
+              />
+              <span>
+                {runtime?.mode === "live" ? "Live Codex" : "Simulation Mode"}
+              </span>
+            </span>
+            <span
+              title="Desks, mission sessions, and activity heatmap persist locally in .opendesk-data/"
+              className="hidden rounded-md bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] text-muted-foreground/90 ring-1 ring-inset ring-white/[0.07] sm:inline-block"
+            >
+              Local Persistence
             </span>
           </div>
 

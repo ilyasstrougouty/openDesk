@@ -1,4 +1,5 @@
 import type { CuratedRepo, Desk, EnrollDeskInput } from "@/desk/types";
+import { readJsonFile, writeJsonFile } from "@/lib/json-store";
 
 const CURATED_REPOS: readonly CuratedRepo[] = [
   {
@@ -248,27 +249,7 @@ const INITIAL_DESKS: readonly Desk[] = [
   },
 ];
 
-interface DeskGlobalState {
-  desks: Desk[];
-}
-
-const GLOBAL_DESK_STORE_KEY = "__opendesk_desk_store_v1__";
-
-function getStoreState(): DeskGlobalState {
-  const globalObj = globalThis as typeof globalThis & {
-    [GLOBAL_DESK_STORE_KEY]?: DeskGlobalState;
-  };
-  if (!globalObj[GLOBAL_DESK_STORE_KEY]) {
-    globalObj[GLOBAL_DESK_STORE_KEY] = {
-      desks: INITIAL_DESKS.map((desk) => ({
-        ...desk,
-        territoryPaths: [...desk.territoryPaths],
-        houseRules: [...desk.houseRules],
-      })),
-    };
-  }
-  return globalObj[GLOBAL_DESK_STORE_KEY];
-}
+const DESKS_FILE = "desks.json";
 
 function cloneDesk(desk: Desk): Desk {
   return {
@@ -276,6 +257,14 @@ function cloneDesk(desk: Desk): Desk {
     territoryPaths: [...desk.territoryPaths],
     houseRules: [...desk.houseRules],
   };
+}
+
+function loadDesks(): Desk[] {
+  const stored = readJsonFile<Desk[] | null>(DESKS_FILE, null);
+  if (Array.isArray(stored)) {
+    return stored.map(cloneDesk);
+  }
+  return INITIAL_DESKS.map(cloneDesk);
 }
 
 export function readCuratedRepos(): CuratedRepo[] {
@@ -304,12 +293,12 @@ export function findCuratedRepoByFullName(fullName: string): CuratedRepo | null 
 }
 
 export function readDesks(): Desk[] {
-  return getStoreState().desks.map(cloneDesk);
+  return loadDesks();
 }
 
 export function upsertDesk(input: EnrollDeskInput): Desk {
-  const state = getStoreState();
-  const existing = state.desks.find(
+  const desks = loadDesks();
+  const existing = desks.find(
     (desk) =>
       desk.repoFullName.toLowerCase() === input.repoFullName.toLowerCase() &&
       desk.roleSlug.toLowerCase() === input.roleSlug.toLowerCase(),
@@ -331,7 +320,7 @@ export function upsertDesk(input: EnrollDeskInput): Desk {
     roleTitle: input.roleTitle,
     roleSlug: input.roleSlug,
     accent: input.accent,
-    status: state.desks.length === 0 ? "active" : "ready",
+    status: desks.length === 0 ? "active" : "ready",
     verifiedPrCount: 0,
     completedMissions: 0,
     totalMissions: 3,
@@ -341,14 +330,16 @@ export function upsertDesk(input: EnrollDeskInput): Desk {
     enrolledAt: new Date().toISOString(),
   };
 
-  state.desks.unshift(created);
+  desks.unshift(created);
+  writeJsonFile(DESKS_FILE, desks);
   return cloneDesk(created);
 }
 
 export function deleteDesk(id: string): boolean {
-  const state = getStoreState();
-  const idx = state.desks.findIndex((desk) => desk.id === id);
+  const desks = loadDesks();
+  const idx = desks.findIndex((desk) => desk.id === id);
   if (idx === -1) return false;
-  state.desks.splice(idx, 1);
+  desks.splice(idx, 1);
+  writeJsonFile(DESKS_FILE, desks);
   return true;
 }
