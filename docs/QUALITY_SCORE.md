@@ -12,8 +12,8 @@ Tracks the engineering health of each domain and architectural layer over time. 
 
 | Domain | Architecture | Tests | Docs | Reliability | Grade | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `profile` | Planned | — | Spec ready | — | — | Dashboard, activity heatmap, portfolio |
-| `desk` | Planned | — | Spec ready | — | — | Dynamic role discovery & orientation |
-| `mission` | Planned | — | Spec ready | — | — | 3-step `Red → Green → Verified` workbench |
-| `harness` | Planned | — | Design ready | — | — | 4-role Codex SDK pipeline & sandbox gates |
-| `github` | Planned | — | Planned | — | — | Octokit repo/issue lookup & Draft PR export |
+| `profile` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | Dashboard, Role-filterable heatmap, deterministic store |
+| `desk` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | 3D Desk intro, Role Scanner, Desk enrollment API |
+| `mission` | Clean (`arch-lint` ✓) | Unit ✓ | Spec ready | Solid | B | Seeded active/completed missions; Workbench UI in Milestone 3 |
+| `harness` | Planned | — | Design ready | — | — | 4-role Codex SDK pipeline & sandbox gates (Milestone 2–3) |
+| `github` | Planned | — | Planned | — | — | Octokit repo/issue lookup & Draft PR export (Milestone 2–3) |

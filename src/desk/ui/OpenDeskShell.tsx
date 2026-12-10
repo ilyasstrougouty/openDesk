@@ -1,0 +1,305 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { z } from "zod";
+import { CheckCircle2, Info, X } from "lucide-react";
+import {
+  CuratedRepoSchema,
+  DeskSchema,
+  type CuratedRepo,
+  type Desk,
+  type EnrollDeskInput,
+} from "@/desk/types";
+import { MissionSchema, type Mission } from "@/mission/types";
+import { UserProfileSchema, type UserProfile } from "@/profile/types";
+import { HomeDashboard } from "@/profile/ui/HomeDashboard";
+import { RoleScannerDrawer } from "@/desk/ui/RoleScannerDrawer";
+
+const DeskIntroScene = dynamic(() => import("./DeskIntroScene"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-screen w-screen items-center justify-center bg-[#0E1012]">
+      <div className="flex items-center gap-2.5 font-mono text-xs text-muted-foreground">
+        <span className="size-2 animate-pulse rounded-full bg-brand" />
+        <span>Loading 3D Desk…</span>
+      </div>
+    </div>
+  ),
+});
+
+const DashboardPayloadSchema = z.object({
+  profile: UserProfileSchema,
+  desks: z.array(DeskSchema),
+  activeMission: MissionSchema.nullable().optional(),
+  missions: z.array(MissionSchema),
+  curatedRepos: z.array(CuratedRepoSchema),
+});
+
+const DesksMutationResponseSchema = z.object({
+  desk: DeskSchema.optional(),
+  desks: z.array(DeskSchema),
+});
+
+interface DashboardState {
+  profile: UserProfile;
+  desks: Desk[];
+  missions: Mission[];
+  curatedRepos: CuratedRepo[];
+}
+
+interface ToastNotice {
+  id: number;
+  kind: "success" | "info";
+  message: string;
+}
+
+export function OpenDeskShell() {
+  const [viewMode, setViewMode] = useState<"intro" | "dashboard">("intro");
+  const [dashboard, setDashboard] = useState<DashboardState | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [removingDeskId, setRemovingDeskId] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastNotice | null>(null);
+
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = useCallback((kind: ToastNotice["kind"], message: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id: Date.now(), kind, message });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 3600);
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const fetchDashboard = useCallback(async () => {
+    setLoadError(null);
+    try {
+      const response = await fetch("/api/dashboard", { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`Dashboard request failed (${response.status}).`);
+      }
+      const raw: unknown = await response.json();
+      const parsed = DashboardPayloadSchema.safeParse(raw);
+      if (!parsed.success) {
+        throw new Error("Dashboard payload did not match expected schema.");
+      }
+      setDashboard({
+        profile: parsed.data.profile,
+        desks: parsed.data.desks,
+        missions: parsed.data.missions,
+        curatedRepos: parsed.data.curatedRepos,
+      });
+    } catch (error) {
+      setLoadError(
+        error instanceof Error
+          ? error.message
+          : "Unable to load OpenDesk workspace.",
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchDashboard();
+  }, [fetchDashboard]);
+
+  const handleEnterDashboard = useCallback(() => {
+    setViewMode("dashboard");
+  }, []);
+
+  const handleStepBackToDesk = useCallback(() => {
+    setIsScannerOpen(false);
+    setViewMode("intro");
+  }, []);
+
+  const handleEnrollRole = useCallback(
+    async (input: EnrollDeskInput) => {
+      const response = await fetch("/api/desks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      });
+
+      const raw: unknown = await response.json();
+      if (!response.ok) {
+        const message =
+          raw &&
+          typeof raw === "object" &&
+          "error" in raw &&
+          typeof (raw as { error: unknown }).error === "string"
+            ? (raw as { error: string }).error
+            : "Could not enroll in role.";
+        throw new Error(message);
+      }
+
+      const parsed = DesksMutationResponseSchema.safeParse(raw);
+      if (!parsed.success) {
+        throw new Error("Invalid response when creating Desk.");
+      }
+
+      setDashboard((prev) =>
+        prev ? { ...prev, desks: parsed.data.desks } : prev,
+      );
+      setIsScannerOpen(false);
+      showToast(
+        "success",
+        `Enrolled as ${input.roleTitle} @ ${input.repoFullName}`,
+      );
+    },
+    [showToast],
+  );
+
+  const handleRemoveDesk = useCallback(
+    async (deskId: string) => {
+      setRemovingDeskId(deskId);
+      try {
+        const response = await fetch(
+          `/api/desks?id=${encodeURIComponent(deskId)}`,
+          { method: "DELETE" },
+        );
+        const raw: unknown = await response.json();
+        if (!response.ok) {
+          throw new Error("Could not remove Desk.");
+        }
+        const parsed = DesksMutationResponseSchema.safeParse(raw);
+        if (parsed.success) {
+          setDashboard((prev) =>
+            prev ? { ...prev, desks: parsed.data.desks } : prev,
+          );
+          showToast("info", "Desk removed from your workbench.");
+        }
+      } catch {
+        showToast("info", "Unable to remove Desk right now.");
+      } finally {
+        setRemovingDeskId(null);
+      }
+    },
+    [showToast],
+  );
+
+  const handleResumeMission = useCallback(
+    (mission: Mission) => {
+      showToast(
+        "info",
+        `Mission #${mission.issueNumber} (${mission.stage.toUpperCase()} · ${mission.checksPassed}/${mission.checksTotal} checks) — full Workbench launches in Milestone 3.`,
+      );
+    },
+    [showToast],
+  );
+
+  const handleSelectDesk = useCallback(
+    (desk: Desk) => {
+      showToast(
+        "info",
+        `${desk.roleTitle} @ ${desk.repoFullName} — ${desk.territoryPaths.join(", ")}`,
+      );
+    },
+    [showToast],
+  );
+
+  if (viewMode === "intro") {
+    return <DeskIntroScene onEnter={handleEnterDashboard} />;
+  }
+
+  return (
+    <>
+      {dashboard ? (
+        <>
+          <HomeDashboard
+            profile={dashboard.profile}
+            desks={dashboard.desks}
+            missions={dashboard.missions}
+            isRemovingDeskId={removingDeskId}
+            onOpenScanner={() => setIsScannerOpen(true)}
+            onStepBackToDesk={handleStepBackToDesk}
+            onRemoveDesk={(id) => void handleRemoveDesk(id)}
+            onResumeMission={handleResumeMission}
+            onSelectDesk={handleSelectDesk}
+          />
+          <RoleScannerDrawer
+            isOpen={isScannerOpen}
+            curatedRepos={dashboard.curatedRepos}
+            enrolledDesks={dashboard.desks}
+            onClose={() => setIsScannerOpen(false)}
+            onEnrollRole={handleEnrollRole}
+          />
+        </>
+      ) : (
+        <div className="flex min-h-screen items-center justify-center bg-background px-6">
+          <div className="bg-card max-w-md space-y-4 rounded-2xl p-6 text-center">
+            {loadError ? (
+              <>
+                <p className="text-sm font-medium text-destructive">
+                  {loadError}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void fetchDashboard()}
+                  className="glass-primary inline-flex min-h-10 items-center rounded-xl px-4 text-xs font-medium text-primary-foreground"
+                >
+                  Retry
+                </button>
+              </>
+            ) : (
+              <div className="flex items-center justify-center gap-2.5 font-mono text-xs text-muted-foreground">
+                <span className="size-2 animate-pulse rounded-full bg-brand" />
+                <span>Loading OpenDesk workspace…</span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Solid Glass status toast */}
+      {toast ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-5 bottom-5 z-50 max-w-md"
+        >
+          <div className="bg-popover flex items-center gap-3 rounded-xl px-4 py-3 text-xs text-foreground">
+            {toast.kind === "success" ? (
+              <CheckCircle2
+                className="size-4 shrink-0 text-success"
+                aria-hidden="true"
+              />
+            ) : (
+              <Info
+                className="size-4 shrink-0 text-brand"
+                aria-hidden="true"
+              />
+            )}
+            <span className="leading-relaxed">{toast.message}</span>
+            <button
+              type="button"
+              onClick={dismissToast}
+              aria-label="Dismiss notification"
+              className="ml-1 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-white/[0.08] hover:text-foreground"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

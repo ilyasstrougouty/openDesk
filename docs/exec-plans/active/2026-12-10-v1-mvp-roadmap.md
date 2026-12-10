@@ -8,11 +8,11 @@
 Deliver a working v1 of OpenDesk using Next.js, TypeScript, Tailwind CSS, Three.js (`@react-three/fiber`), and `@openai/codex-sdk`—guiding a user from the 3D Desk start screen through dynamic role discovery and a locally verified `Red → Green → Verified` OSS contribution pipeline.
 
 ## Steps
-- [ ] **Foundation & Harness:** Initialize Next.js + TypeScript + Tailwind + Vitest project and implement `scripts/verify.ts`, `scripts/arch-lint.ts`, and `scripts/doc-garden.ts`.
-- [ ] **Milestone 1 — Playable Shell (Screens 0–2):**
-  - [ ] Screen 0: Three.js 3D Desk scene (`PRESS ANY KEY` → smooth camera dolly into monitor → unmount `<Canvas>`).
-  - [ ] Screen 1: Home Dashboard (Profile, Role-filterable Activity Heatmap, Your Desks + Empty State, `+ Find a Role`, "Step Back to Desk").
-  - [ ] Screen 2: Curated Repo/Role Browser + Custom GitHub URL input UI.
+- [x] **Foundation & Harness:** Initialize Next.js + TypeScript + Tailwind + Vitest project and implement `scripts/verify.ts`, `scripts/arch-lint.ts`, and `scripts/doc-garden.ts`.
+- [x] **Milestone 1 — Playable Shell (Screens 0–2):**
+  - [x] Screen 0: Three.js 3D Desk scene (`PRESS ANY KEY` → smooth camera dolly into monitor → unmount `<Canvas>`).
+  - [x] Screen 1: Home Dashboard (Profile, Role-filterable Activity Heatmap, Your Desks + Empty State, `+ Find a Role`, "Step Back to Desk").
+  - [x] Screen 2: Curated Repo/Role Browser + Custom GitHub URL input UI.
 - [ ] **Milestone 2 — Dynamic Repo Recon & Desk View (Screens 2–3):**
   - [ ] Sandbox cloner + read-only Scout Codex thread scanning `CONTRIBUTING.md`, CI workflows, and open issues.
   - [ ] Screen 3: 30-second Project Orientation + Role-filtered Issue Grid & Spotlight Mini-Map.
