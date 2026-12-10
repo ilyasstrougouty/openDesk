@@ -31,7 +31,7 @@ export interface HomeDashboardProps {
   onStepBackToDesk: () => void;
   onRemoveDesk: (deskId: string) => void;
   onResumeMission: (mission: Mission) => void;
-  onSelectDesk: (desk: Desk) => void;
+  onOpenDesk: (desk: Desk) => void;
 }
 
 type DashboardTab = "desks" | "missions";
@@ -123,7 +123,7 @@ export function HomeDashboard({
   onStepBackToDesk,
   onRemoveDesk,
   onResumeMission,
-  onSelectDesk,
+  onOpenDesk,
 }: HomeDashboardProps) {
   const [activeTab, setActiveTab] = useState<DashboardTab>("desks");
   const [missionRoleFilter, setMissionRoleFilter] = useState<string>("All");
@@ -509,7 +509,7 @@ export function HomeDashboard({
                           </div>
                           <button
                             type="button"
-                            onClick={() => onSelectDesk(desk)}
+                            onClick={() => onOpenDesk(desk)}
                             className="glass-control group/btn flex min-h-10 w-full items-center justify-between rounded-xl bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.1] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                           >
                             <span>Open Desk Brief</span>

@@ -12,9 +12,11 @@ import {
   type EnrollDeskInput,
 } from "@/desk/types";
 import { MissionSchema, type Mission } from "@/mission/types";
+import type { ScopedIssueCard } from "@/harness/types";
 import { UserProfileSchema, type UserProfile } from "@/profile/types";
 import { HomeDashboard } from "@/profile/ui/HomeDashboard";
 import { RoleScannerDrawer } from "@/desk/ui/RoleScannerDrawer";
+import { DeskView } from "@/desk/ui/DeskView";
 
 const DeskIntroScene = dynamic(() => import("./DeskIntroScene"), {
   ssr: false,
@@ -59,6 +61,7 @@ export function OpenDeskShell() {
   const [isDashboardVisible, setIsDashboardVisible] = useState(false);
   const [dashboard, setDashboard] = useState<DashboardState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [activeDeskId, setActiveDeskId] = useState<string | null>(null);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [removingDeskId, setRemovingDeskId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
@@ -140,6 +143,7 @@ export function OpenDeskShell() {
 
   const handleStepBackToDesk = useCallback(() => {
     setIsScannerOpen(false);
+    setActiveDeskId(null);
     setIsDashboardVisible(false);
     setViewMode("intro");
   }, []);
@@ -198,6 +202,7 @@ export function OpenDeskShell() {
           setDashboard((prev) =>
             prev ? { ...prev, desks: parsed.data.desks } : prev,
           );
+          setActiveDeskId((prev) => (prev === deskId ? null : prev));
           showToast("info", "Desk removed from your workbench.");
         }
       } catch {
@@ -219,15 +224,24 @@ export function OpenDeskShell() {
     [showToast],
   );
 
-  const handleSelectDesk = useCallback(
-    (desk: Desk) => {
+  const handleOpenDesk = useCallback((desk: Desk) => {
+    setActiveDeskId(desk.id);
+  }, []);
+
+  const handleStartMission = useCallback(
+    (issue: ScopedIssueCard) => {
       showToast(
-        "info",
-        `${desk.roleTitle} @ ${desk.repoFullName} — ${desk.territoryPaths.join(", ")}`,
+        "success",
+        `Mission #${issue.issueNumber} queued — Red → Green → Verified Workbench arrives in Milestone 3.`,
       );
     },
     [showToast],
   );
+
+  const activeDesk =
+    dashboard && activeDeskId
+      ? (dashboard.desks.find((desk) => desk.id === activeDeskId) ?? null)
+      : null;
 
   if (viewMode === "intro") {
     return <DeskIntroScene onEnter={handleEnterDashboard} />;
@@ -240,26 +254,34 @@ export function OpenDeskShell() {
       }`}
     >
       {dashboard ? (
-        <>
-          <HomeDashboard
-            profile={dashboard.profile}
-            desks={dashboard.desks}
-            missions={dashboard.missions}
-            isRemovingDeskId={removingDeskId}
-            onOpenScanner={() => setIsScannerOpen(true)}
-            onStepBackToDesk={handleStepBackToDesk}
-            onRemoveDesk={(id) => void handleRemoveDesk(id)}
-            onResumeMission={handleResumeMission}
-            onSelectDesk={handleSelectDesk}
+        activeDesk ? (
+          <DeskView
+            desk={activeDesk}
+            onBack={() => setActiveDeskId(null)}
+            onStartMission={handleStartMission}
           />
-          <RoleScannerDrawer
-            isOpen={isScannerOpen}
-            curatedRepos={dashboard.curatedRepos}
-            enrolledDesks={dashboard.desks}
-            onClose={() => setIsScannerOpen(false)}
-            onEnrollRole={handleEnrollRole}
-          />
-        </>
+        ) : (
+          <>
+            <HomeDashboard
+              profile={dashboard.profile}
+              desks={dashboard.desks}
+              missions={dashboard.missions}
+              isRemovingDeskId={removingDeskId}
+              onOpenScanner={() => setIsScannerOpen(true)}
+              onStepBackToDesk={handleStepBackToDesk}
+              onRemoveDesk={(id) => void handleRemoveDesk(id)}
+              onResumeMission={handleResumeMission}
+              onOpenDesk={handleOpenDesk}
+            />
+            <RoleScannerDrawer
+              isOpen={isScannerOpen}
+              curatedRepos={dashboard.curatedRepos}
+              enrolledDesks={dashboard.desks}
+              onClose={() => setIsScannerOpen(false)}
+              onEnrollRole={handleEnrollRole}
+            />
+          </>
+        )
       ) : (
         <div className="flex min-h-screen items-center justify-center bg-background px-6">
           <div className="bg-card max-w-md space-y-4 rounded-2xl p-6 text-center">

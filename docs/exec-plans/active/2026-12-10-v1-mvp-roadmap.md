@@ -13,9 +13,9 @@ Deliver a working v1 of OpenDesk using Next.js, TypeScript, Tailwind CSS, Three.
   - [x] Screen 0: Three.js 3D Desk scene (`PRESS ANY KEY` → smooth camera dolly into monitor → unmount `<Canvas>`).
   - [x] Screen 1: Home Dashboard (Profile, Role-filterable Activity Heatmap, Your Desks + Empty State, `+ Find a Role`, "Step Back to Desk").
   - [x] Screen 2: Curated Repo/Role Browser + Custom GitHub URL input UI.
-- [ ] **Milestone 2 — Dynamic Repo Recon & Desk View (Screens 2–3):**
-  - [ ] Sandbox cloner + read-only Scout Codex thread scanning `CONTRIBUTING.md`, CI workflows, and open issues.
-  - [ ] Screen 3: 30-second Project Orientation + Role-filtered Issue Grid & Spotlight Mini-Map.
+- [x] **Milestone 2 — Dynamic Repo Recon & Desk View (Screens 2–3):**
+  - [x] Sandbox path manager + GitHub snapshot client + Read-only Scout service scanning `CONTRIBUTING.md`, CI workflows, and open issues.
+  - [x] Screen 3: 30-second Project Orientation + Role-filtered Issue Grid & Spotlight Mini-Map + Section Deep-Dive.
 - [ ] **Milestone 3 — `Red → Green → Verified` Workbench (Screen 4):**
   - [ ] Stage 1 (Red): Section Deep-Dive + test-only Codex thread generating a verified failing reproduction test.
   - [ ] Stage 2 (Green): Implementation Codex loop against locked test + real repo linter/tests with live retry timeline.
