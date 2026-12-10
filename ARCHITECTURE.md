@@ -7,7 +7,7 @@ OpenDesk is a verified, agentic contribution harness for Open Source. A Next.js 
 
 ## Tech Stack (v1)
 - **Web Framework:** Next.js (App Router) + React + TypeScript
-- **Styling:** Tailwind CSS
+- **UI & Design System:** Tailwind CSS v4 + `shadcn/ui` + **Solid Glass** (`deeplethe/solid-glass`) + Geist / Geist Mono
 - **3D Entry Scene (Screen 0):** Three.js via `@react-three/fiber` + `@react-three/drei`
 - **Agent Engine:** `@openai/codex-sdk` (spawning headless `@openai/codex` threads)
 - **GitHub Integration:** Octokit (`@octokit/rest`) / GitHub API

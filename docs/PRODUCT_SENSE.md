@@ -19,7 +19,7 @@ Junior developers and students are intimidated by large open-source codebases, l
 ## Priorities
 1. **Verification before submission:** The "Open PR" action stays locked until the repository's real linter, existing tests, and new acceptance test pass locally.
 2. **Human understanding over blind automation:** Keep the contributor in the loop—confirming the failing reproduction test, seeing CI feedback loops transparently, and reviewing diffs before pushing.
-3. **Zero-friction clarity:** Progressive disclosure (Project Overview → Role-Filtered Issues → Section Deep-Dive) so large codebases never feel overwhelming.
+3. **Interactivity & clarity without overwhelm:** Progressive disclosure (3D Desk → Project Overview → Role-Filtered Issues → Section Deep-Dive) paired with high-contrast Solid Glass reading/diff surfaces and crisp, interruptible tactile controls so large codebases never feel noisy or intimidating.
 4. **Portfolio & momentum:** Surface enrolled Roles (Desks), active Missions, and a GitHub-style activity heatmap on the home dashboard.
 
 ## Non-Goals

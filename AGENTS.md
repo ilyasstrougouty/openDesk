@@ -28,7 +28,7 @@ Read only what applies to your task:
 - **Design docs catalog:** `docs/design-docs/index.md`
 - **Product specs catalog:** `docs/product-specs/index.md`
 - **Product intuition & UX priorities:** `docs/PRODUCT_SENSE.md`
-- **Design system & frontend rules:** `docs/DESIGN.md`, `docs/FRONTEND.md`
+- **Design system, frontend rules & `.agents/skills/` UI routing:** `docs/DESIGN.md`, `docs/FRONTEND.md`
 - **Execution plan conventions:** `docs/PLANS.md`
 - **Active plans & tech debt:** `docs/exec-plans/active/`, `docs/exec-plans/tech-debt-tracker.md`
 - **Quality, reliability & security:** `docs/QUALITY_SCORE.md`, `docs/RELIABILITY.md`, `docs/SECURITY.md`

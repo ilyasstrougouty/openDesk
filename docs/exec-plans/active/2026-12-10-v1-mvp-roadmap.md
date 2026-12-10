@@ -23,7 +23,8 @@ Deliver a working v1 of OpenDesk using Next.js, TypeScript, Tailwind CSS, Three.
 - [ ] Verify end-to-end with `npm run verify`.
 
 ## Decision Log
-- 2026-12-10: Locked tech stack to Next.js (App Router) + TypeScript + Tailwind CSS + Three.js (`@react-three/fiber` / `@react-three/drei`) + `@openai/codex-sdk` + Octokit + local SQLite/JSON persistence.
+- 2026-12-10: Locked tech stack to Next.js (App Router) + TypeScript + Tailwind CSS v4 + `shadcn/ui` + Solid Glass (`deeplethe/solid-glass`) + Three.js (`@react-three/fiber` / `@react-three/drei`) + `@openai/codex-sdk` + Octokit + local SQLite/JSON persistence.
+- 2026-12-10: Installed 30 workspace design, glass, and motion skills under `.agents/skills/` (`impeccable`, `stageshow`, `solid-glass`, 20 `emilkowalski/skills` packages from aiforui.dev, and 7 `MengTo/Skills` packages) with **Interactivity & Clarity** as the UI North Star (`docs/DESIGN.md`).
 
 ## Verification Evidence
 - Pending implementation.
