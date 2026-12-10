@@ -44,9 +44,9 @@ function StatusGlyphPulse() {
       className="inline-flex items-center gap-1"
       aria-hidden="true"
     >
-      <span className="size-1.5 animate-pulse rounded-full bg-brand [animation-delay:0ms]" />
-      <span className="size-1.5 animate-pulse rounded-full bg-brand [animation-delay:160ms]" />
-      <span className="size-1.5 animate-pulse rounded-full bg-brand [animation-delay:320ms]" />
+      <span className="size-1.5 animate-pulse rounded-full bg-brand [animation-delay:0ms] motion-reduce:animate-none" />
+      <span className="size-1.5 animate-pulse rounded-full bg-brand [animation-delay:160ms] motion-reduce:animate-none" />
+      <span className="size-1.5 animate-pulse rounded-full bg-brand [animation-delay:320ms] motion-reduce:animate-none" />
     </span>
   );
 }
@@ -81,10 +81,22 @@ export function RoleScannerDrawer({
   const [enrollError, setEnrollError] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  // Close on Escape and focus input on open
+  // Close on Escape, focus input on open, and restore previous focus on close
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      if (previousFocusRef.current) {
+        previousFocusRef.current.focus();
+        previousFocusRef.current = null;
+      }
+      return;
+    }
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
 
     const focusTimer = window.setTimeout(() => {
       inputRef.current?.focus({ preventScroll: true });
@@ -249,7 +261,7 @@ export function RoleScannerDrawer({
               target="_blank"
               rel="noreferrer"
               aria-label={`Open ${repo.fullName} on GitHub`}
-              className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground"
+              className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
@@ -332,7 +344,7 @@ export function RoleScannerDrawer({
                   disabled={isEnrolled || enrollingKey !== null}
                   onClick={() => void handleEnroll(repo, role)}
                   className={cn(
-                    "inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                    "inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-[transform,background-color,opacity] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                     isEnrolled
                       ? "cursor-default bg-success/15 text-success ring-1 ring-inset ring-success/25"
                       : "glass-primary text-primary-foreground disabled:opacity-50",
@@ -366,11 +378,12 @@ export function RoleScannerDrawer({
   return (
     <div
       aria-hidden={!isOpen}
+      inert={!isOpen}
       className={cn(
         "fixed inset-0 z-50 flex justify-end transition-opacity duration-200 ease-out",
         isOpen
-          ? "pointer-events-auto opacity-100"
-          : "pointer-events-none opacity-0",
+          ? "visible pointer-events-auto opacity-100"
+          : "invisible pointer-events-none opacity-0",
       )}
     >
       {/* Backdrop */}
@@ -385,7 +398,7 @@ export function RoleScannerDrawer({
         aria-modal="true"
         aria-labelledby="role-scanner-title"
         className={cn(
-          "bg-popover relative z-10 flex h-full w-full max-w-2xl flex-col overflow-hidden transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]",
+          "bg-popover relative z-10 flex h-full w-full max-w-2xl flex-col overflow-hidden transition-transform duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:translate-x-0",
           isOpen ? "translate-x-0" : "translate-x-8",
         )}
       >
@@ -457,7 +470,7 @@ export function RoleScannerDrawer({
               <button
                 type="submit"
                 disabled={isScanning}
-                className="glass-primary inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.97] disabled:opacity-60"
+                className="glass-primary inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
               >
                 {isScanning ? (
                   <>

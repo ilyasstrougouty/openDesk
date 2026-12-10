@@ -274,7 +274,7 @@ export function HomeDashboard({
                       </div>
 
                       <div className="space-y-1.5">
-                        <h2 className="text-lg leading-snug font-semibold text-foreground">
+                        <h2 className="line-clamp-2 break-words text-lg leading-snug font-semibold text-foreground">
                           <span className="font-mono text-muted-foreground tabular-nums">
                             #{activeMission.issueNumber}
                           </span>{" "}
@@ -300,16 +300,18 @@ export function HomeDashboard({
                         </div>
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
                           <div
-                            className="h-full rounded-full bg-success transition-[width] duration-200"
+                            className="h-full w-full origin-left rounded-full bg-success transition-transform duration-200 ease-out"
                             style={{
-                              width: `${Math.min(
-                                100,
-                                Math.round(
-                                  (activeMission.checksPassed /
-                                    activeMission.checksTotal) *
-                                    100,
-                                ),
-                              )}%`,
+                              transform: `scaleX(${
+                                Math.min(
+                                  100,
+                                  Math.round(
+                                    (activeMission.checksPassed /
+                                      activeMission.checksTotal) *
+                                      100,
+                                  ),
+                                ) / 100
+                              })`,
                             }}
                           />
                         </div>
@@ -350,7 +352,7 @@ export function HomeDashboard({
                     <button
                       type="button"
                       onClick={onOpenScanner}
-                      className="glass-control inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/[0.07] px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/[0.12] active:scale-[0.97]"
+                      className="glass-control inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/[0.07] px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/[0.12] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     >
                       <Plus className="size-4" aria-hidden="true" />
                       <span>Find a Role</span>
@@ -377,7 +379,7 @@ export function HomeDashboard({
                   onClick={onOpenScanner}
                   className="moss-pill text-sm font-medium"
                 >
-                  <span>+ Find a Role</span>
+                  <span>Find a Role</span>
                   <span className="moss-pill-well" aria-hidden="true">
                     <Plus className="size-4" />
                   </span>
@@ -405,7 +407,7 @@ export function HomeDashboard({
                       onClick={onOpenScanner}
                       className="moss-pill mt-1 text-sm font-medium"
                     >
-                      <span>+ Find a Role</span>
+                      <span>Find a Role</span>
                       <span className="moss-pill-well" aria-hidden="true">
                         <ArrowRight className="size-4" />
                       </span>
@@ -430,7 +432,7 @@ export function HomeDashboard({
                     return (
                       <article
                         key={desk.id}
-                        className="bg-card group flex flex-col justify-between rounded-2xl p-5 transition-transform duration-150 hover:-translate-y-0.5"
+                        className="bg-card flex flex-col justify-between rounded-2xl p-5"
                       >
                         <div className="space-y-3.5">
                           {/* Pass top row */}
@@ -462,7 +464,7 @@ export function HomeDashboard({
 
                           {/* Role @ Repo */}
                           <div className="space-y-1">
-                            <h3 className="text-base font-semibold tracking-tight text-foreground">
+                            <h3 className="truncate text-base font-semibold tracking-tight text-foreground">
                               {desk.roleTitle}
                             </h3>
                             <p className="truncate font-mono text-xs text-muted-foreground">
@@ -479,7 +481,7 @@ export function HomeDashboard({
                             {desk.territoryPaths.slice(0, 3).map((path) => (
                               <span
                                 key={path}
-                                className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-foreground/85"
+                                className="max-w-full truncate rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-foreground/85"
                               >
                                 {path}
                               </span>
@@ -501,18 +503,18 @@ export function HomeDashboard({
                           </div>
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
                             <div
-                              className="h-full rounded-full bg-brand transition-[width] duration-200"
-                              style={{ width: `${progressPct}%` }}
+                              className="h-full w-full origin-left rounded-full bg-brand transition-transform duration-200 ease-out"
+                              style={{ transform: `scaleX(${progressPct / 100})` }}
                             />
                           </div>
                           <button
                             type="button"
                             onClick={() => onSelectDesk(desk)}
-                            className="glass-control flex min-h-10 w-full items-center justify-between rounded-xl bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.1] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                            className="glass-control group/btn flex min-h-10 w-full items-center justify-between rounded-xl bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.1] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                           >
                             <span>Open Desk Brief</span>
                             <ArrowRight
-                              className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                              className="size-3.5 text-muted-foreground transition-transform [@media(hover:hover)_and_(pointer:fine)]:group-hover/btn:translate-x-0.5"
                               aria-hidden="true"
                             />
                           </button>
@@ -622,7 +624,7 @@ export function HomeDashboard({
                           <button
                             type="button"
                             onClick={() => onResumeMission(mission)}
-                            className="glass-control inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.12] active:scale-[0.97]"
+                            className="glass-control inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.12] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                           >
                             <span>
                               {mission.status === "completed"

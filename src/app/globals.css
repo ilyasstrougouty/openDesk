@@ -75,8 +75,10 @@
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.moss-pill:hover .moss-pill-well {
-  transform: translateX(1px);
+@media (hover: hover) and (pointer: fine) {
+  .moss-pill:hover .moss-pill-well {
+    transform: translateX(1px);
+  }
 }
 
 /* Segmented navigation dock (segmented-field-menu) */
@@ -134,6 +136,13 @@
   .moss-pill,
   .moss-pill-well,
   .segmented-item {
-    transition: none !important;
+    transition-property: color, background-color, opacity, box-shadow !important;
+    transform: none !important;
+  }
+
+  .moss-pill:active,
+  .moss-pill:hover .moss-pill-well,
+  .segmented-item:active {
+    transform: none !important;
   }
 }

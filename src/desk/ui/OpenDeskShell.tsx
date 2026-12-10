@@ -56,11 +56,13 @@ interface ToastNotice {
 
 export function OpenDeskShell() {
   const [viewMode, setViewMode] = useState<"intro" | "dashboard">("intro");
+  const [isDashboardVisible, setIsDashboardVisible] = useState(false);
   const [dashboard, setDashboard] = useState<DashboardState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [removingDeskId, setRemovingDeskId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
+  const [isToastVisible, setIsToastVisible] = useState(false);
 
   const toastTimerRef = useRef<number | null>(null);
 
@@ -69,8 +71,9 @@ export function OpenDeskShell() {
       window.clearTimeout(toastTimerRef.current);
     }
     setToast({ id: Date.now(), kind, message });
+    setIsToastVisible(true);
     toastTimerRef.current = window.setTimeout(() => {
-      setToast(null);
+      setIsToastVisible(false);
       toastTimerRef.current = null;
     }, 3600);
   }, []);
@@ -80,7 +83,7 @@ export function OpenDeskShell() {
       window.clearTimeout(toastTimerRef.current);
       toastTimerRef.current = null;
     }
-    setToast(null);
+    setIsToastVisible(false);
   }, []);
 
   useEffect(() => {
@@ -123,11 +126,21 @@ export function OpenDeskShell() {
   }, [fetchDashboard]);
 
   const handleEnterDashboard = useCallback(() => {
+    setIsDashboardVisible(false);
     setViewMode("dashboard");
   }, []);
 
+  useEffect(() => {
+    if (viewMode !== "dashboard") return;
+    const rafId = window.requestAnimationFrame(() => {
+      setIsDashboardVisible(true);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [viewMode]);
+
   const handleStepBackToDesk = useCallback(() => {
     setIsScannerOpen(false);
+    setIsDashboardVisible(false);
     setViewMode("intro");
   }, []);
 
@@ -221,7 +234,11 @@ export function OpenDeskShell() {
   }
 
   return (
-    <>
+    <div
+      className={`transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+        isDashboardVisible ? "opacity-100" : "opacity-0"
+      }`}
+    >
       {dashboard ? (
         <>
           <HomeDashboard
@@ -254,7 +271,7 @@ export function OpenDeskShell() {
                 <button
                   type="button"
                   onClick={() => void fetchDashboard()}
-                  className="glass-primary inline-flex min-h-10 items-center rounded-xl px-4 text-xs font-medium text-primary-foreground"
+                  className="glass-primary inline-flex min-h-10 items-center rounded-xl px-4 text-xs font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 >
                   Retry
                 </button>
@@ -270,12 +287,17 @@ export function OpenDeskShell() {
       )}
 
       {/* Solid Glass status toast */}
-      {toast ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed right-5 bottom-5 z-50 max-w-md"
-        >
+      <div
+        role="status"
+        aria-live="polite"
+        aria-hidden={!isToastVisible}
+        className={`fixed right-5 bottom-5 z-50 max-w-md transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+          isToastVisible && toast
+            ? "pointer-events-auto translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-2 opacity-0"
+        }`}
+      >
+        {toast ? (
           <div className="bg-popover flex items-center gap-3 rounded-xl px-4 py-3 text-xs text-foreground">
             {toast.kind === "success" ? (
               <CheckCircle2
@@ -291,15 +313,16 @@ export function OpenDeskShell() {
             <span className="leading-relaxed">{toast.message}</span>
             <button
               type="button"
+              tabIndex={isToastVisible ? 0 : -1}
               onClick={dismissToast}
               aria-label="Dismiss notification"
-              className="ml-1 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-white/[0.08] hover:text-foreground"
+              className="ml-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>
           </div>
-        </div>
-      ) : null}
-    </>
+        ) : null}
+      </div>
+    </div>
   );
 }
