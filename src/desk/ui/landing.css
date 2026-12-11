@@ -1,108 +1,337 @@
+html:has(.od-landing) {scrollbar-gutter: auto}
+
 .od-landing {
-  --red: #c71232;
-  --rose: #fce9ed;
-  --line: #e6dcde;
+  --red: #cb0b2f;
+  --ink: #200a11;
+  --paper: #fcefed;
+  --line: #edb8ba;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.od-landing button {cursor: pointer}
+.od-landing :focus-visible {outline: 3px solid var(--red); outline-offset: 3px}
+.od-header {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1660px;
+  min-height: 88px;
+  margin-inline: auto;
+  padding: 14px clamp(16px, 4vw, 64px);
+}
+.od-wordmark {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  font-size: clamp(20px, 2.2vw, 35px);
+  font-weight: 830;
+  letter-spacing: -.05em;
+}
+.od-mark {width: 1.25em; height: 1.25em; color: var(--red); flex-shrink: 0}
+.od-nav {
+  display: flex;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 2px var(--ink);
+  background: #fff8f5;
+}
+.od-nav button {
+  min-height: 40px;
+  padding-inline: clamp(10px, 2vw, 32px);
+  border-radius: 999px;
+  font-size: clamp(12px, 1.2vw, 18px);
+  font-weight: 560;
+}
+.od-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  min-height: 44px;
+  padding: .55em 1.4em;
+  border-radius: 999px;
+  background: var(--red);
+  color: white;
+  font-weight: 670;
+  white-space: nowrap;
+}
+.od-primary svg {width: 1.15em; height: 1.15em}
+.od-open {justify-self: end; font-size: clamp(13px, 1.3vw, 20px)}
+
+.od-hero {text-align: center}
+.od-copy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(16px, 2.4vw, 38px) 16px 0;
+}
+.od-copy h1 {
+  font-size: clamp(34px, 4.65vw, 76px);
+  font-weight: 810;
+  letter-spacing: -.055em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.od-copy em {color: var(--red); font-style: normal}
+.od-copy p {
+  max-width: 55ch;
+  margin: .85em auto 0;
+  font-size: clamp(15px, 1.45vw, 23px);
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.od-workspace {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  margin-top: clamp(-124px, -8vw, -22px);
+}
+.od-scene {
+  position: relative;
+  width: clamp(700px, 100vw, 1800px);
+  justify-self: unsafe center;
+}
+.od-art-window {display: block}
+.od-art-plane {position: relative}
+.od-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  mask-image: linear-gradient(transparent, black 15%, black 88%, transparent);
+}
+.od-desk-motion {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.od-coffee-steam {
+  position: absolute;
+  top: 56%;
+  left: 38.4%;
+  width: 2.5%;
+  height: 9%;
+}
+.od-coffee-steam i {
+  position: absolute;
+  inset: 12% auto 0 0;
+  width: 48%;
+  background: #ec8e97;
+  clip-path: polygon(50% 0, 74% 0, 74% 20%, 90% 20%, 90% 47%, 72% 47%, 72% 58%, 42% 58%, 42% 73%, 26% 73%, 26% 89%, 40% 89%, 40% 100%, 12% 100%, 12% 79%, 0 79%, 0 63%, 18% 63%, 18% 52%, 46% 52%, 46% 37%, 66% 37%, 66% 22%, 50% 22%);
+  opacity: 0;
+}
+.od-coffee-steam i + i {left: 42%; top: 23%}
+.od-code-caret {
+  position: absolute;
+  top: 59.9%;
+  left: 75.2%;
+  width: .32%;
+  height: 1.25%;
+  background: #ffdbce;
+  border-radius: 1px;
+  opacity: .72;
+}
+.od-monitor-progress {
+  position: absolute;
+  top: 61.7%;
+  left: 81.5%;
+  width: 4.5%;
+  height: .6%;
+  background: #f39eab40;
+  /* The lower screen edge rises by two pixels toward the left in the artwork. */
+  transform: rotate(.7deg);
+}
+.od-monitor-progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ffb2bb;
+  opacity: .82;
+  transform: scaleX(.42);
+  transform-origin: left center;
+}
+.od-robot {
+  position: absolute;
+  top: 40.6%;
+  left: 42.95%;
+  width: 14.6%;
+  height: 37.8%;
+  border-radius: 12%;
+  -webkit-tap-highlight-color: transparent;
+}
+.od-eyes, .od-cheeks {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.od-eyes {inset: 34% 34.5% 51% 26.5%; z-index: 1}
+.od-eyes i {width: 16%; border-radius: 18%; background: #fff9f4}
+.od-cheeks {inset: 47% 28% 48% 20%}
+.od-cheeks i {width: 12%; border-radius: 99px; background: #ff4566}
+.od-mouth {
+  position: absolute;
+  inset: 51% 46% auto auto;
+  width: 7%;
+  height: 1.65%;
+  border-radius: 99px;
+  background: #fff9f4;
+  pointer-events: none;
+}
+.od-glint {
+  position: absolute;
+  top: 23%;
+  left: 17.5%;
+  width: 15%;
+  height: 13%;
+  background: #fff9f4;
+  clip-path: polygon(0 100%, 0 65%, 18% 65%, 18% 36%, 39% 36%, 39% 10%, 58% 10%, 58% 0, 96% 0, 96% 26%, 63% 26%, 63% 43%, 42% 43%, 42% 60%, 21% 60%, 21% 100%);
+  pointer-events: none;
+}
+.od-surprise-rays {
+  position: absolute;
+  inset: -4% 99% auto auto;
+  width: 26%;
+  height: 28%;
+  opacity: 0;
+  pointer-events: none;
+}
+.od-surprise-rays i {
+  position: absolute;
+  right: 15%;
+  width: 50%;
+  height: 17%;
+  background: var(--red);
+  clip-path: polygon(0 0, 100% 29%, 100% 71%, 0 100%);
+}
+.od-surprise-rays i:nth-child(1) {top: 7%; right: 1%; transform: rotate(57deg)}
+.od-surprise-rays i:nth-child(2) {top: 37%; transform: rotate(32deg)}
+.od-surprise-rays i:nth-child(3) {top: 67%; right: 23%; transform: rotate(6deg)}
+.od-speech {
+  position: absolute;
+  z-index: 2;
+  top: 3%;
+  left: 97%;
+  padding: .45em .65em;
+  color: #620b21;
+  background: #fff8f3;
+  border: 2px solid #620b21;
+  border-radius: .45em;
+  box-shadow: 3px 3px #620b21;
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.35vw, 21px);
+  font-weight: 750;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.od-speech::before {
+  content: "";
+  position: absolute;
+  top: 53%;
+  left: -7px;
+  width: 11px;
+  height: 11px;
+  background: inherit;
+  border: solid #620b21;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+.od-robot:is(:focus-visible, [aria-pressed="true"]) .od-speech {opacity: 1}
+
+.od-scan {
+  position: relative;
+  width: min(800px, calc(100% - 32px));
+  margin: clamp(-75px, -4.6vw, -28px) auto 0;
+  padding-bottom: 30px;
+}
+.od-form {
+  --step: 6px;
+  --corner: calc(2 * var(--step));
+  --frame: polygon(
+    var(--corner) 0, calc(100% - var(--corner)) 0,
+    calc(100% - var(--corner)) var(--step), calc(100% - var(--step)) var(--step),
+    calc(100% - var(--step)) var(--corner), 100% var(--corner),
+    100% calc(100% - var(--corner)), calc(100% - var(--step)) calc(100% - var(--corner)),
+    calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--corner)) calc(100% - var(--step)),
+    calc(100% - var(--corner)) 100%, var(--corner) 100%,
+    var(--corner) calc(100% - var(--step)), var(--step) calc(100% - var(--step)),
+    var(--step) calc(100% - var(--corner)), 0 calc(100% - var(--corner)),
+    0 var(--corner), var(--step) var(--corner),
+    var(--step) var(--step), var(--corner) var(--step)
+  );
   position: relative;
   isolation: isolate;
-  color: #171519;
-  background: #fdf9f9;
-  overflow: clip;
-  padding: 0 clamp(1rem, 4.55vw, 5rem);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  font-size: clamp(14px, 1.27vw, 20px);
 }
-.od-landing button {cursor: pointer}
-.od-landing :focus-visible {outline: 3px solid #9c1531; outline-offset: 3px}
-.od-header, .od-hero {max-width: 1660px; margin-inline: auto}
-.od-header {min-height: 96px; display: flex; align-items: center; justify-content: space-between; gap: 20px}
-.od-wordmark, .od-mini-brand {display: flex; align-items: center; font-weight: 830; letter-spacing: -.045em; gap: .4em}
-.od-wordmark {font-size: clamp(21px, 1.85vw, 32px)}
-.od-mark {width: 1.25em; height: 1.25em; color: #e42140; flex-shrink: 0}
-.od-nav {display: flex; padding: 4px; border: 1.5px solid; border-radius: 15px; background: white}
-.od-nav button {padding: .64em clamp(.8em, 1.7vw, 2em); border-radius: 9px; font-size: clamp(13px, 1vw, 17px); font-weight: 670}
-.od-nav button:hover, .od-examples button:hover {background: #f6d7de}
-.od-primary {background: var(--red); color: white; display: inline-flex; gap: .65em; align-items: center; justify-content: center; padding: .8em 1.25em; font-weight: 680; border-radius: 12px; white-space: nowrap}
-.od-primary:hover {background: #a60e29}
-.od-primary:active {transform: translateY(1px)}
-.od-primary svg {width: 1.15em; height: 1.15em}
-.od-hero {display: grid; grid-template-columns: minmax(0, .675fr) minmax(0, 1fr); align-items: center; min-height: calc(100svh - 96px); padding-block: clamp(40px, 6vh, 84px) clamp(68px, 11vh, 130px); gap: clamp(22px, 2.2vw, 44px)}
-.od-copy {position: relative; z-index: 1}
-.od-eyebrow {display: inline-flex; align-items: center; gap: .62em; padding: .62em 1em; border-radius: 99px; font-size: clamp(12px, 1.05vw, 18px); font-weight: 700; color: #9e102b; background: var(--rose)}
-.od-eyebrow svg {width: 1.18em; height: 1.18em}
-.od-copy h1 {font-size: clamp(32px, 3.43vw, 65px); line-height: 1.105; font-weight: 775; letter-spacing: -.057em; margin: .73em 0 .55em}
-.od-copy h1 span {color: var(--red)}
-.od-copy p {font-size: clamp(16px, 1.3vw, 23px); line-height: 1.52; color: #424049; max-width: 43ch; text-wrap: pretty}
-.od-form {display: flex; gap: .6em; margin-top: clamp(27px, 3.85vw, 70px); font-size: clamp(14px, 1.16vw, 20px)}
-.od-form label {display: flex; align-items: center; gap: .65em; border: 1.5px solid #a91c33; border-radius: 12px; background: white; padding: .75em .9em; flex: 1; min-width: 0}
-.od-form label:focus-within {outline: 2px solid var(--red); outline-offset: 2px}
-.od-form label svg {width: 1.3em; height: 1.3em; flex-shrink: 0}
-.od-form input {width: 100%; min-width: 0; outline: 0; background: transparent}
-.od-examples {display: flex; gap: .5em; flex-wrap: wrap; align-items: center; margin-top: 1.65em; font-size: clamp(11px, .84vw, 15px)}
-.od-examples span {color: #5a5359; font-weight: 550}
-.od-examples button {padding: .35em .7em; border-radius: 99px; background: var(--rose); font-weight: 600}
-.od-preview {position: relative; isolation: isolate; min-width: 0; display: grid; grid-template-columns: 21% minmax(0,1fr); border: 2px solid #171519; border-bottom-width: 4px; border-radius: 22px; background: #fff; box-shadow: 12px 13px 0 #f7b9c5, 13px 14px 0 #d83150; font-size: clamp(11px, .94vw, 18px)}
-.od-rail {border-right: 1px solid var(--line); padding: 1.1em .7em; background: #fffafa; border-radius: 20px 0 0 16px}
-.od-mini-brand {font-size: 1.36em; padding: .2em .25em}
-.od-rail-items {display: grid; gap: .25em; margin-top: 1.45em}
-.od-rail-items span {display: flex; gap: .65em; align-items: center; padding: .83em .55em; font-weight: 640; border-radius: .58em}
-.od-rail-items span:first-child {background: #fbdce2}
-.od-rail-items svg, .od-role svg {width: 1.2em; height: 1.2em}
-.od-preview-main {min-width: 0}
-.od-preview-bar {display: flex; align-items: center; gap: 1em; justify-content: flex-end; border-bottom: 1px solid var(--line); padding: .78em 1.15em}
-.od-preview-bar > svg {width: 1.25em; height: 1.25em}
-.od-live {margin-right: auto; display: inline-flex; align-items: center; gap: .5em; color: #675d63; font-size: .78em; font-family: var(--font-mono)}
-.od-live i {height: .55em; width: .55em; background: #bf2440; border-radius: 50%}
-.od-avatar {display: grid; place-items: center; font-weight: 700; font-size: .8em; background: #ffdce4; border: 1px solid #ecaabc; border-radius: 50%; width: 2.3em; height: 2.3em}
-.od-preview-body {padding: 0 1em 1.45em}
-.od-role {display: flex; align-items: center; gap: .5em; padding: .9em .3em; font-weight: 620}
-.od-panel, .od-issue-list {border: 1px solid var(--line); border-radius: .95em; background: #fffdfd}
-.od-panel {padding: 1em}
-.od-pipeline h2 {font-size: 1.45em; font-weight: 750; letter-spacing: -.04em}
-.od-pipeline h2 em {font-style: normal; color: #76646b; margin: 0 .1em}
-.od-steps {display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: .3em; margin-top: 1.05em}
-.od-steps > div {display: flex; align-items: center; gap: .48em; padding: .8em .45em; background: #e9f7eb; border-radius: .65em; color: #13602b}
-.od-steps > div:first-child {color: #a71730; background: #fde7eb}
-.od-steps svg {width: 1.3em; height: 1.3em; flex-shrink: 0}
-.od-steps > svg {width: .85em}
-.od-steps strong, .od-steps small {display: block}
-.od-steps strong {font-size: .76em; color: #241b21; line-height: 1.25}
-.od-steps small {font-size: .69em; margin-top: .32em}
-.od-overview {display: grid; grid-template-columns: minmax(0, 1.44fr) minmax(0, 1fr); gap: .7em; margin-top: .8em}
-.od-preview h3 {font-weight: 740; letter-spacing: -.03em; font-size: 1.08em}
-.od-heat {display: flex; gap: .5em; margin-top: .7em}
-.od-days {display: flex; flex-flow: column; justify-content: space-between; font-family: var(--font-mono); font-size: .64em; color: #695862}
-.od-cells {display: grid; grid-template-columns: repeat(13,1fr); gap: .2em; flex: 1}
-.od-cells i {aspect-ratio: 1; border-radius: 21%; background: #f9e9ec}
-.od-cells [data-level="1"] {background: #f7ced6}
-.od-cells [data-level="2"] {background: #f599aa}
-.od-cells [data-level="3"] {background: #e95370}
-.od-cells [data-level="4"] {background: #bd1838}
-.od-summary span {display: flex; align-items: center; gap: .55em; margin-top: .42em; font-size: .88em}
-.od-summary svg {width: 1.05em; height: 1.05em}
-.od-summary span:last-child {color: #12642c; font-weight: 620}
-.od-matched {display: flex; align-items: center; gap: .5em; margin: 1em 0 .5em}
-.od-matched small {font: 500 .65em var(--font-mono); color: #6c5f64}
-.od-issue-list {overflow: hidden}
-.od-issue-list button {display: flex; align-items: center; gap: .8em; width: 100%; text-align: left; padding: .75em .85em; min-height: 3.8em}
-.od-issue-list button + button {border-top: 1px solid var(--line)}
-.od-issue-list button:hover {background: #fff1f3}
-.od-issue-list button:focus-visible {outline-offset: -3px}
-.od-issue-list .od-mark, .od-next {width: 1.75em; height: 1.75em}
-.od-next {background: #19171b; color: white; border-radius: 50%; display: grid; place-items: center; font-family: Georgia, serif; flex-shrink: 0}
-.od-issue-title {flex: 1; min-width: 0}
-.od-issue-title strong, .od-issue-title small {display: block; line-height: 1.4}
-.od-issue-title strong {font-size: .93em}
-.od-issue-title small {font-size: .8em; color: #584d56}
-.od-status {display: inline-flex; align-items: center; gap: .35em; border-radius: 99px; padding: .24em .7em; background: #e3f7e7; color: #16582a; font-size: .76em; font-weight: 650}
-.od-status svg {width: 1em; height: 1em}
-.od-chevron {width: 1em; height: 1em; transform: rotate(-90deg)}
-.od-landing::before, .od-landing::after {content: ""; position: absolute; z-index: -1; right: 0; width: 12%; height: 33px; background: radial-gradient(circle,#eb8e9e 1.2px, transparent 1.6px) 0 0 / 15px 13px}
-.od-landing::before {top: 13%}
-.od-landing::after {bottom: 2.5%}
-.od-pixels {position: absolute; display: flex; bottom: 2.5%; left: .4%; z-index: -1; align-items: end}
-.od-pixels i {background: #ce1837; width: clamp(12px,1.45vw,24px); aspect-ratio: 1}
-.od-pixels i:nth-child(2) {background: #ed4460; transform: translateY(-100%)}
-.od-pixels i:last-child {background: #fac1cc}
-.od-guide {width: min(92vw, 520px); margin: auto; padding: 0; border: 1.5px solid #19171b; border-radius: 18px; background: white; color: #19171b; box-shadow: 7px 7px #edb5c1}
+.od-form::before, .od-form::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--frame);
+}
+.od-form::before {inset: -2px -3px -4px; background: #681127}
+.od-form::after {inset: 0; background: #fff7f4}
+.od-form:focus-within::before {background: var(--red)}
+.od-form label {display: flex; align-items: center; gap: .65em; flex: 1; min-width: 0; padding-left: .8em}
+.od-form label svg {width: 1.35em; height: 1.35em; flex: none}
+.od-form input {width: 100%; min-width: 0; background: transparent; outline-offset: 5px}
+.od-examples {display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 15px; font-size: clamp(11px, 1vw, 15px)}
+.od-examples button {padding: .36em .8em; border: 1px solid var(--line); border-radius: 999px; font-weight: 560; background: #fff3ef}
+
+.od-features {
+  flex: 1;
+  position: relative;
+  background: #c91234;
+  padding: clamp(28px, 3vw, 48px) clamp(16px, 4vw, 64px);
+}
+.od-features::before {
+  content: "";
+  position: absolute;
+  inset: -14px 0 auto;
+  height: 14px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 24px, #c91234 24px 48px, transparent 48px 72px) 0 0 / 72px 5px repeat-x,
+    repeating-linear-gradient(90deg, transparent 0 16px, #c91234 16px 56px, transparent 56px 72px) 0 5px / 72px 5px repeat-x,
+    repeating-linear-gradient(90deg, transparent 0 8px, #c91234 8px 64px, transparent 64px 72px) 0 10px / 72px 4px repeat-x;
+}
+.od-feature-grid {display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vw, 32px); max-width: 1280px; margin-inline: auto}
+.od-feature {
+  --cut: 13px;
+  --corners: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: clamp(12px, 1.9vw, 30px);
+  align-items: flex-start;
+  padding: clamp(17px, 1.6vw, 25px);
+}
+.od-feature::before, .od-feature::after {content: ""; position: absolute; z-index: -1; clip-path: var(--corners)}
+.od-feature::before {inset: 0; background: #650c21}
+.od-feature::after {inset: 2px; background: #fff3ef}
+.od-feature > svg {width: clamp(31px, 3.7vw, 55px); height: auto; flex: none; margin-top: 3px; color: #a30f2d}
+.od-feature h2 {font-size: clamp(19px, 1.8vw, 28px); font-weight: 770; letter-spacing: -.04em; line-height: 1.15}
+.od-feature p {margin-top: .35em; font-size: clamp(14px, 1.16vw, 18px); line-height: 1.25}
+.od-feature button {display: inline-flex; align-items: center; gap: .35em; margin-top: .45em; color: #a30f2d; font-weight: 680}
+.od-feature button svg {width: 1.05em; height: 1.05em}
+
+.od-guide {width: min(92vw, 520px); margin: auto; border: 1.5px solid var(--ink); border-radius: 18px; background: #fff8f5; color: var(--ink); box-shadow: 6px 6px #f4a4af}
 .od-guide::backdrop {background: #21131c70}
 .od-guide > div {padding: clamp(20px, 4vw, 36px)}
 .od-guide header {display: flex; align-items: center; gap: .7em}
@@ -112,50 +341,122 @@
 .od-guide dl {margin: 1.5em 0}
 .od-guide dt {font-weight: 690; margin: 1.25em 0 .25em}
 .od-guide dd {color: #514b51; line-height: 1.5}
-@media (max-width: 980px) {
-  .od-header {flex-wrap: wrap; padding-block: 1em; min-height: auto}
-  .od-nav button {padding: .55em .75em}
-  .od-hero {grid-template-columns: 1fr; min-height: auto; padding-block: 48px 68px; gap: 42px}
-  .od-copy {max-width: 700px}
-  .od-copy h1 {font-size: clamp(38px, 6.4vw, 62px)}
-  .od-copy p {max-width: 51ch}
-  .od-form {max-width: 560px}
-  .od-preview {font-size: clamp(12px,1.65vw,17px)}
-}
-@media (max-width: 680px) {
-  .od-header {gap: 12px; justify-content: space-between}
-  .od-nav {order: 3; width: 100%; justify-content: space-between; border-radius: 11px}
-  .od-nav button {font-size: clamp(11px,2.8vw,14px); padding: .6em .48em}
-  .od-open {font-size: 13px; border-radius: 9px}
-  .od-hero {padding-top: 32px}
-  .od-copy h1 {font-size: clamp(30px,7.9vw,52px)}
-  .od-preview {display: block; border-radius: 14px; font-size: clamp(11px,2.45vw,15px); box-shadow: 5px 6px #f7b9c5,6px 7px #d83150}
-  .od-rail {display: none}
-  .od-preview-body {padding-inline: .75em}
-  .od-examples {gap: .4em}
-  .od-examples span {width: 100%}
-  .od-steps > div {flex-direction: column; align-items: flex-start}
-  .od-steps strong {font-size: .85em}
-  .od-steps small {font-size: .8em}
-  .od-summary span {font-size: .84em}
-  .od-form .od-primary {padding-inline: .8em}
-  .od-overview {grid-template-columns: 1.35fr 1fr}
+
+@media (hover: hover) and (pointer: fine) {
+  .od-robot:hover .od-speech {opacity: 1}
+  .od-primary:hover {background: #ab0a28}
+  .od-nav button:hover, .od-examples button:hover {background: #f9dcd9}
+  .od-feature button:hover {text-decoration: underline}
 }
 
-@media (min-width: 981px) {
-  .od-steps strong {font-size: .86em}
-  .od-steps small {font-size: .78em}
+@media (prefers-reduced-motion: no-preference) {
+  .od-coffee-steam i {animation: od-steam-rise 3.4s linear infinite}
+  .od-coffee-steam i + i {animation-delay: -1.7s}
+  .od-code-caret {animation: od-caret-type 4.6s steps(1, end) infinite}
+  .od-monitor-progress i {animation: od-monitor-load 6.4s steps(6, end) infinite}
+  .od-eyes {transition: transform 140ms var(--ease-out)}
+  .od-eyes i {transition: transform 140ms var(--ease-out)}
+  .od-mouth {transition: transform 140ms var(--ease-out)}
+  .od-surprise-rays {transform: scale(.78); transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out)}
+  .od-robot:is([data-expression="wink"], [data-expression="surprised"]) .od-surprise-rays {opacity: 1; transform: scale(1)}
+  .od-robot[data-expression="blink"] .od-eyes i {animation: od-blink 150ms var(--ease-out)}
+  .od-robot[data-expression="look-around"] .od-eyes {
+    animation: od-look-around 1500ms var(--ease-out);
+  }
+  .od-eyes {--glance: 12%}
+  .od-robot[data-expression="surprised"] .od-eyes i {transform: translateY(-14%) scaleY(1.17)}
+  .od-robot[data-expression="surprised"] .od-mouth {transform: scale(.65, 4)}
+  .od-robot[data-expression="wink"] .od-eyes i:last-child {transform: scaleY(.23)}
+  .od-speech {
+    transform: translate(-4px, 4px) scale(.97);
+    transform-origin: left center;
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .od-robot:is(:focus-visible, [aria-pressed="true"]) .od-speech {transform: none}
+  .od-primary {transition: transform 140ms var(--ease-out)}
+  .od-primary:active {transform: scale(.98)}
+  @media (hover: hover) and (pointer: fine) {
+    .od-robot:hover .od-speech {transform: none}
+  }
 }
-@media (max-width: 480px) {
-  .od-preview {font-size: 13px}
-  .od-steps {grid-template-columns: 1fr; gap: .35em}
-  .od-steps > svg {display: none}
-  .od-steps > div {flex-direction: row; align-items: center; padding: .62em .7em}
-  .od-steps > div > span {display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: .4em}
-  .od-steps small {margin-top: 0}
-  .od-summary span {font-size: .84em}
-  .od-overview {grid-template-columns: minmax(0,1.15fr) minmax(0,1fr)}
-  .od-overview .od-panel {padding: .75em}
-  .od-nav button {min-height: 34px}
-  .od-examples button {min-height: 27px}
+
+@keyframes od-steam-rise {
+  0% {transform: translate(0, 12%); opacity: 0}
+  26% {opacity: .66}
+  70% {opacity: .42}
+  100% {transform: translate(22%, -96%); opacity: 0}
+}
+
+@keyframes od-caret-type {
+  0%, 24% {transform: translateX(0); opacity: .88}
+  13%, 39% {opacity: .18}
+  50%, 75% {transform: translateX(210%); opacity: .88}
+  63%, 88% {opacity: .18}
+}
+
+@keyframes od-monitor-load {
+  0% {transform: scaleX(.18)}
+  72%, 92% {transform: scaleX(.94)}
+  100% {transform: scaleX(.18)}
+}
+
+@keyframes od-blink {
+  0%, 100% {transform: scaleY(1)}
+  45%, 60% {transform: scaleY(.1)}
+}
+
+@keyframes od-look-around {
+  0%, 100% {transform: translateX(0)}
+  15%, 40% {transform: translateX(calc(-1 * var(--glance)))}
+  55%, 83% {transform: translateX(var(--glance))}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .od-eyes {transform: none !important}
+}
+
+@media (max-width: 900px) {
+  .od-header {grid-template-columns: 1fr auto}
+  .od-nav {grid-area: 2 / 1 / auto / -1; width: fit-content; justify-self: center}
+}
+
+@media (min-width: 901px) {
+  .od-header {min-height: 0; padding-block: clamp(10px, 1.4svh, 18px)}
+  .od-copy {padding-top: clamp(12px, 1.9svh, 26px)}
+  .od-copy h1 {font-size: clamp(36px, min(4.65vw, 6.9svh), 76px)}
+  .od-copy p {font-size: clamp(15px, min(1.45vw, 2.1svh), 23px)}
+  .od-workspace {margin-top: clamp(-110px, -12svh, -54px)}
+  /* Crop the blank upper wall from the desktop art at its natural scale. */
+  .od-scene {width: min(100%, 185svh, 2400px); aspect-ratio: 2172 / 566}
+  .od-art-window {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mask-image:
+      linear-gradient(transparent, black 9%, black 88%, transparent),
+      linear-gradient(90deg, transparent, black 1%, black 99%, transparent);
+    mask-composite: intersect;
+  }
+  .od-art-plane {position: absolute; width: 100%; bottom: -4%}
+  .od-art {mask-image: none}
+  .od-robot {top: 28%; height: 48.35%}
+  .od-scan {margin-top: clamp(-71px, -6.7svh, -28px); padding-bottom: clamp(20px, 2.5svh, 30px)}
+  .od-examples {margin-top: 12px}
+  .od-features {padding-block: clamp(16px, 2.5svh, 38px)}
+  .od-feature {padding: clamp(14px, 1.85svh, 25px)}
+}
+
+@media (max-width: 640px) {
+  .od-header {gap: 12px}
+  .od-nav {width: 100%; justify-content: space-around}
+  .od-nav button {padding-inline: clamp(3px, 1.3vw, 8px)}
+  .od-copy h1 {font-size: clamp(30px, 7vw, 44px)}
+  .od-workspace {margin-top: -17px}
+  .od-scan {margin-top: -25px; padding-bottom: 25px}
+  .od-form {gap: 5px}
+  .od-form label {gap: 5px; padding-left: 3px}
+  .od-form input {font-size: 16px}
+  .od-form .od-primary {padding-inline: .75em}
+  .od-examples > span {width: 100%}
+  .od-feature-grid {grid-template-columns: 1fr}
 }

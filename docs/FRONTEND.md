@@ -5,7 +5,7 @@ Conventions for UI code under `src/<domain>/ui/`—governed by **Interactivity &
 ## Stack & Visual System
 - **Framework & Styling:** Next.js (App Router) + React + TypeScript + Tailwind CSS v4.
 - **Theme:** Unified daylight **Editorial Ink & Crimson Studio** (`#FDF9F8` porcelain canvas, `#FFFFFF` cards, `1.5px solid #19181B` structural ink borders, `#F8BDC7` offset blush plates, `#D22D44` crimson primary accent, `#15803D` mint-emerald verified states) with Geist & Geist Mono (`tabular-nums`).
-- **No 3D / WebGL Overhead:** Screen 0 is a fast, 0ms-load 2D interactive editorial hero (`LandingHero.tsx`) with an inline GitHub repo scanner input and live product window preview.
+- **No 3D / WebGL Overhead:** Screen 0 uses a WebP desk illustration, an interactive robot, and a GitHub repository scanner (`LandingHero.tsx`).
 
 ## Interactivity & Clarity Rules
 1. **Daylight Readability Everywhere:**

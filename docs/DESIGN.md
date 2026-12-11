@@ -32,10 +32,10 @@ OpenDesk uses one unified, unmistakable **indie-editorial developer aesthetic** 
 ---
 
 ## Key UI Surfaces (Unified Across All 5 Screens)
-- **Screen 0 — 2D Editorial Landing Hero (`LandingHero.tsx`):**
+- **Screen 0 — Pixel Workspace Hero (`LandingHero.tsx`):**
   - Top bar with crimson `OPENDESK` gear/node mark, outlined pill navigation (`How It Works`, `Verification Gate`, `Explore Repos`, `Docs`), and `Open Studio ↗` crimson CTA.
-  - Left column: blush eyebrow pill (`Verified Open Source Contributions`), 2-line bold headline (**`Ship Open Source PRs / That Actually Merge.`**), concise 2-line subhead, live inline GitHub repo input (`github.com/vercel/next.js`) + `Scan Repo →` crimson button, and clickable starter chips (`vercel/next.js`, `supabase/supabase`, `tailwindlabs/tailwindcss`).
-  - Right column: ink-framed OpenDesk Studio window preview (`stageshow` craft) with offset blush shadow showing `Role: AI Engineer • openDesk`, `Issue #42 · Fix eval runner`, the 3-step `1. Bug Reproduced → 2. Fix & CI Passed → 3. PR Unlocked ✓` flow, crimson Activity Heatmap, `This Issue` summary, and `Matched Issues`.
+  - A centered headline sits above an illustrated desk. The robot follows the pointer and shows its speech bubble on hover, keyboard focus, or tap. Reduced motion keeps the eyes still and the bubble available.
+  - The repository scanner and examples sit at the front edge of the desk. Three panels link to guides for roles, verification, and desks.
 - **Screen 1 — Home Dashboard (`HomeDashboard.tsx`):** Profile header, blush-to-crimson Role-filterable Activity Heatmap, `Continue Mission` card, collectible `Your Desks` cards, and `Find a Role` crimson CTA.
 - **Screen 2 — Repo Scanner Drawer (`RoleScannerDrawer.tsx`):** Ink-framed daylight drawer supporting custom GitHub URL scanning and curated OSS repo enrollment.
 - **Screen 3 — Desk View (`DeskView.tsx` & `CodebaseMiniMap.tsx`):** Collapsible 30-second Project Orientation, Spotlight Codebase Mini-Map (blush territory + crimson/emerald issue spotlight), and sticky Section Deep-Dive.
@@ -47,7 +47,7 @@ OpenDesk uses one unified, unmistakable **indie-editorial developer aesthetic** 
 | Task / Surface | Activate Workspace Skill(s) in `.agents/skills/` |
 | --- | --- |
 | **Typography, hierarchy, layout rhythm & anti-slop discipline** | `impeccable`, `no-ai-design-slop` (passive), `audit-ai-design-slop`, `design-first-ui-prompting` |
-| **Landing hero preview window & product storytelling** | `stageshow` |
+| **Landing illustration and mascot motion** | `imagegen`, `animate` |
 | **Navigation docks, tactile buttons & press physics** | `segmented-field-menu`, `emil-design-eng`, `animate`, `choreograph` |
 | **Responsiveness, 60fps performance, interruptibility & zero CLS** | `interrupt-ui`, `animation-performance`, `fix-layout-shift`, `remove-animations`, `break-ui` |
 
