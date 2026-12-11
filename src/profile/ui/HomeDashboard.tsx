@@ -16,9 +16,8 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
-import type { Desk, RoleAccent } from "@/desk/types";
+import type { Desk } from "@/desk/types";
 import type {
-  HarnessRuntimeInfo,
   Mission,
   PipelineStage,
 } from "@/mission/types";
@@ -30,9 +29,8 @@ export interface HomeDashboardProps {
   profile: UserProfile;
   desks: Desk[];
   missions: Mission[];
-  runtime?: HarnessRuntimeInfo;
   isRemovingDeskId: string | null;
-  onOpenScanner: () => void;
+  onOpenScanner: (repo?: string) => void;
   onStepBackToDesk: () => void;
   onRemoveDesk: (deskId: string) => void;
   onResumeMission: (mission: Mission) => void;
@@ -40,13 +38,6 @@ export interface HomeDashboardProps {
 }
 
 type DashboardTab = "desks" | "missions";
-
-const ACCENT_DOT_CLASSES: Record<RoleAccent, string> = {
-  teal: "bg-teal-400",
-  amber: "bg-amber-400",
-  emerald: "bg-emerald-400",
-  sky: "bg-sky-400",
-};
 
 const STAGE_ORDER: readonly PipelineStage[] = ["red", "green", "verified"];
 
@@ -86,7 +77,7 @@ function PipelineHud({ stage }: { stage: PipelineStage }) {
 
   return (
     <div
-      className="flex items-center gap-1.5 rounded-lg bg-white/[0.04] p-1.5"
+      className="flex items-center gap-1.5 rounded-lg bg-[#F8F1F0] p-1.5"
       aria-label={`Pipeline stage: ${stage}`}
     >
       {steps.map((step, idx) => {
@@ -106,7 +97,7 @@ function PipelineHud({ stage }: { stage: PipelineStage }) {
               isCurrent &&
                 step.key === "verified" &&
                 "bg-status-done/20 text-status-done ring-1 ring-inset ring-status-done/30",
-              isPassed && "bg-white/[0.06] text-foreground/85",
+              isPassed && "bg-[#F8F1F0] text-foreground/85",
               !isCurrent && !isPassed && "text-muted-foreground/70",
             )}
           >
@@ -123,7 +114,6 @@ export function HomeDashboard({
   profile,
   desks,
   missions,
-  runtime,
   isRemovingDeskId,
   onOpenScanner,
   onStepBackToDesk,
@@ -132,13 +122,12 @@ export function HomeDashboard({
   onOpenDesk,
 }: HomeDashboardProps) {
   const [activeTab, setActiveTab] = useState<DashboardTab>("desks");
+  const [repository, setRepository] = useState("");
   const [missionRoleFilter, setMissionRoleFilter] = useState<string>("All");
 
   const activeMission = useMemo(() => {
     return (
       missions.find((m) => m.status === "in_progress") ??
-      missions.find((m) => m.status === "available") ??
-      missions[0] ??
       null
     );
   }, [missions]);
@@ -160,52 +149,18 @@ export function HomeDashboard({
     return missions.filter((m) => m.roleTitle === missionRoleFilter);
   }, [missions, missionRoleFilter]);
 
+  const hasContributions = profile.verifiedPrCount > 0 || profile.heatmap.some((day) => day.count > 0);
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Top Bar */}
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <span
-              className="inline-block size-2.5 rounded-full bg-success"
-              aria-hidden="true"
-            />
-            <span className="text-base font-semibold tracking-tight text-foreground">
-              OpenDesk
-            </span>
-            <span
-              title={
-                runtime?.mode === "live"
-                  ? `Connected to live Codex CLI harness (sandbox: ${runtime.sandboxRoot})`
-                  : "Running in deterministic local simulation mode"
-              }
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[11px] font-medium ring-1 ring-inset",
-                runtime?.mode === "live"
-                  ? "bg-emerald-500/12 text-emerald-300 ring-emerald-400/25"
-                  : "bg-white/[0.06] text-muted-foreground ring-white/[0.08]",
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "size-1.5 shrink-0 rounded-full",
-                  runtime?.mode === "live" ? "bg-emerald-400" : "bg-teal-400",
-                )}
-              />
-              <span>
-                {runtime?.mode === "live" ? "Live Codex" : "Simulation Mode"}
-              </span>
-            </span>
-            <span
-              title="Desks, mission sessions, and activity heatmap persist locally in .opendesk-data/"
-              className="hidden rounded-md bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] text-muted-foreground/90 ring-1 ring-inset ring-white/[0.07] sm:inline-block"
-            >
-              Local Persistence
-            </span>
+            <FolderGit2 className="size-6 text-brand" aria-hidden="true" />
+            <span className="text-xl font-semibold tracking-tight">OpenDesk</span>
           </div>
 
-          <nav aria-label="Workspace navigation" className="segmented-dock">
+          <nav aria-label="Workspace navigation" className="studio-navigation segmented-dock max-w-full flex-wrap">
             <button
               type="button"
               className="segmented-item"
@@ -224,36 +179,91 @@ export function HomeDashboard({
               <ListChecks className="size-3.5" aria-hidden="true" />
               <span>Missions</span>
             </button>
+            <button type="button" className="segmented-item" onClick={() => onOpenScanner()}>
+              <Plus className="size-3.5" aria-hidden="true" />
+              Find a role
+            </button>
             <button
               type="button"
               className="segmented-item"
               onClick={onStepBackToDesk}
-              title="Step back out to the 3D Desk"
+              title="Return to the OpenDesk landing page"
             >
               <Monitor className="size-3.5" aria-hidden="true" />
-              <span>Desk View</span>
+              <span>Home</span>
             </button>
           </nav>
         </header>
 
         {activeTab === "desks" ? (
           <main className="space-y-8">
-            {/* Upper 12-Col Grid */}
-            <section
+            {/* Lower Section: Your Desks */}
+            <section aria-label="Your Desks" className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5">
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                    Your Desks
+                  </h2>
+                  <span className="rounded-md bg-[#F4EAE9] px-2 py-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+                    {desks.length}
+                  </span>
+                </div>
+
+              </div>
+              <p className="text-sm text-muted-foreground">Each desk pairs a repository with your contributor role. Open one to explore issues or start a feature.</p>
+
+              {desks.length === 0 ? (
+                <div className="ink-card max-w-2xl p-6">
+                  <h3 className="text-lg font-semibold">Add a repository</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">Scan a public GitHub repository to choose your role.</p>
+            <form className="mt-6 space-y-2" onSubmit={(event) => {
+              event.preventDefault();
+              if (repository.trim()) onOpenScanner(repository.trim());
+            }}>
+              <label htmlFor="studio-repo" className="text-sm font-medium">GitHub repository</label>
+              <div className="flex flex-wrap gap-2">
+                <input id="studio-repo" className="min-w-0 flex-auto rounded-xl border border-border px-3 py-2" placeholder="owner/repository or GitHub URL" value={repository} onChange={(event) => setRepository(event.target.value)} required />
+                <button className="crimson-btn" disabled={!repository.trim()}>Scan repository <ArrowRight className="size-4" aria-hidden="true" /></button>
+              </div>
+            </form>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {desks.map((desk) => (
+                    <article key={desk.id} className="ink-card-framed flex min-w-0 flex-col gap-4 p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="text-lg font-semibold [overflow-wrap:anywhere]">{desk.repoFullName}</h3>
+                          <p data-accent={desk.accent} className="desk-role mt-2 w-fit max-w-full rounded-md px-2 py-0.5 text-sm font-medium [overflow-wrap:anywhere]">{desk.roleTitle}</p>
+                        </div>
+                        <button type="button" disabled={isRemovingDeskId === desk.id} onClick={() => onRemoveDesk(desk.id)} aria-label={`Remove ${desk.roleTitle} at ${desk.repoFullName}`} className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive">
+                          <Trash2 className="size-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                        <span className="text-sm text-muted-foreground">{desk.totalMissions ? `${desk.completedMissions} of ${desk.totalMissions} missions completed` : "No missions yet"}</span>
+                        <button type="button" className="crimson-btn" aria-label={`Open ${desk.roleTitle} desk for ${desk.repoFullName}`} onClick={() => onOpenDesk(desk)}>Open desk <ArrowRight className="size-4" aria-hidden="true" /></button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+            {(hasContributions || activeMission) && <section
               aria-label="Profile overview and active mission"
               className="grid grid-cols-1 gap-5 lg:grid-cols-12"
             >
               {/* Left 8 Cols: Developer Profile + Role-Filterable Activity Heatmap */}
-              <div className="glass-panel rounded-2xl p-6 lg:col-span-8">
+              {hasContributions && <div className={cn("glass-panel rounded-2xl p-6", activeMission ? "lg:col-span-8" : "lg:col-span-12")}>
                 <div className="flex flex-wrap items-start justify-between gap-4 pb-5">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-baseline gap-2.5">
                       <h1 className="text-xl font-semibold tracking-tight text-foreground">
                         {profile.displayName}
                       </h1>
-                      <span className="font-mono text-sm text-muted-foreground">
-                        @{profile.handle}
-                      </span>
+                      {profile.handle && <span className="font-mono text-sm text-muted-foreground">
+                        @{profile.handle.replace(/^@+/, "")}
+                      </span>}
                     </div>
                     <p className="text-sm text-muted-foreground">
                       {profile.tagline}
@@ -261,7 +271,7 @@ export function HomeDashboard({
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="rounded-xl bg-white/[0.04] px-3.5 py-2 text-right">
+                    <div className="rounded-xl bg-[#F8F1F0] px-3.5 py-2 text-right">
                       <div className="flex items-center justify-end gap-1.5 font-mono text-lg font-semibold text-foreground tabular-nums">
                         <GitPullRequest
                           className="size-4 text-success"
@@ -274,10 +284,10 @@ export function HomeDashboard({
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-white/[0.04] px-3.5 py-2 text-right">
+                    <div className="rounded-xl bg-[#F8F1F0] px-3.5 py-2 text-right">
                       <div className="flex items-center justify-end gap-1.5 font-mono text-lg font-semibold text-foreground tabular-nums">
                         <Flame
-                          className="size-4 text-amber-400"
+                          className="size-4 text-[#B45309]"
                           aria-hidden="true"
                         />
                         {profile.streakDays}d
@@ -289,15 +299,13 @@ export function HomeDashboard({
                   </div>
                 </div>
 
-                <div className="border-t border-white/[0.07] pt-5">
+                <div className="border-t border-[#E8DEDD] pt-5">
                   <ActivityHeatmap heatmap={profile.heatmap} />
                 </div>
-              </div>
+              </div>}
 
               {/* Right 4 Cols: Continue Mission Solid Glass Card */}
-              <div className="bg-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-4">
-                {activeMission ? (
-                  <>
+              {activeMission && <div className={cn("bg-card flex flex-col justify-between rounded-2xl p-6", hasContributions ? "lg:col-span-4" : "lg:col-span-12")}>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
@@ -331,7 +339,7 @@ export function HomeDashboard({
                             {activeMission.checksTotal} checks
                           </span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F4EAE9]">
                           <div
                             className="h-full w-full origin-left rounded-full bg-success transition-transform duration-200 ease-out"
                             style={{
@@ -351,7 +359,7 @@ export function HomeDashboard({
                       </div>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+                    <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#E8DEDD] pt-4">
                       <span className="font-mono text-xs text-muted-foreground">
                         {activeMission.blastRadiusFiles.length} scoped{" "}
                         {activeMission.blastRadiusFiles.length === 1
@@ -367,197 +375,9 @@ export function HomeDashboard({
                         <span>Resume</span>
                       </button>
                     </div>
-                  </>
-                ) : (
-                  <div className="flex h-full flex-col items-start justify-between gap-6">
-                    <div className="space-y-2">
-                      <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                        Continue Mission
-                      </span>
-                      <h2 className="text-lg font-semibold text-foreground">
-                        No mission in progress
-                      </h2>
-                      <p className="text-sm text-muted-foreground">
-                        Claim a Desk role below or scan any GitHub repository to
-                        start a verified Red → Green → Verified mission.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onOpenScanner}
-                      className="glass-control inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/[0.07] px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/[0.12] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                    >
-                      <Plus className="size-4" aria-hidden="true" />
-                      <span>Find a Role</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </section>
+              </div>}
+            </section>}
 
-            {/* Lower Section: Your Desks */}
-            <section aria-label="Your Desks" className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5">
-                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                    Your Desks
-                  </h2>
-                  <span className="rounded-md bg-white/[0.07] px-2 py-0.5 font-mono text-xs text-muted-foreground tabular-nums">
-                    {desks.length}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={onOpenScanner}
-                  className="moss-pill text-sm font-medium"
-                >
-                  <span>Find a Role</span>
-                  <span className="moss-pill-well" aria-hidden="true">
-                    <Plus className="size-4" />
-                  </span>
-                </button>
-              </div>
-
-              {desks.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-12 text-center">
-                  <div className="mx-auto flex max-w-md flex-col items-center gap-4">
-                    <div className="glass-control flex size-12 items-center justify-center rounded-xl bg-white/[0.05] text-muted-foreground">
-                      <FolderGit2 className="size-6" aria-hidden="true" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <h3 className="text-base font-semibold text-foreground">
-                        Empty Desk
-                      </h3>
-                      <p className="text-sm text-muted-foreground">
-                        You haven&apos;t claimed a role yet. Paste any GitHub
-                        repository to dynamically discover roles, or pick from
-                        curated OSS projects.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onOpenScanner}
-                      className="moss-pill mt-1 text-sm font-medium"
-                    >
-                      <span>Find a Role</span>
-                      <span className="moss-pill-well" aria-hidden="true">
-                        <ArrowRight className="size-4" />
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {desks.map((desk) => {
-                    const progressPct =
-                      desk.totalMissions > 0
-                        ? Math.min(
-                            100,
-                            Math.round(
-                              (desk.completedMissions / desk.totalMissions) *
-                                100,
-                            ),
-                          )
-                        : 0;
-                    const isRemoving = isRemovingDeskId === desk.id;
-
-                    return (
-                      <article
-                        key={desk.id}
-                        className="bg-card flex flex-col justify-between rounded-2xl p-5"
-                      >
-                        <div className="space-y-3.5">
-                          {/* Pass top row */}
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <span
-                                className={cn(
-                                  "size-2 rounded-full",
-                                  ACCENT_DOT_CLASSES[desk.accent],
-                                )}
-                                aria-hidden="true"
-                              />
-                              <span className="font-mono text-[11px] text-muted-foreground uppercase">
-                                {desk.status}
-                              </span>
-                            </div>
-
-                            <button
-                              type="button"
-                              disabled={isRemoving}
-                              onClick={() => onRemoveDesk(desk.id)}
-                              aria-label={`Remove ${desk.roleTitle} at ${desk.repoFullName}`}
-                              title="Remove Desk"
-                              className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground/70 transition-colors hover:bg-destructive/15 hover:text-destructive active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-40"
-                            >
-                              <Trash2 className="size-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
-
-                          {/* Role @ Repo */}
-                          <div className="space-y-1">
-                            <h3 className="truncate text-base font-semibold tracking-tight text-foreground">
-                              {desk.roleTitle}
-                            </h3>
-                            <p className="truncate font-mono text-xs text-muted-foreground">
-                              @ {desk.repoFullName}
-                            </p>
-                          </div>
-
-                          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                            {desk.orientationSummary}
-                          </p>
-
-                          {/* Territory path chips */}
-                          <div className="flex flex-wrap gap-1.5">
-                            {desk.territoryPaths.slice(0, 3).map((path) => (
-                              <span
-                                key={path}
-                                className="max-w-full truncate rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-foreground/85"
-                              >
-                                {path}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Pass Footer */}
-                        <div className="mt-5 space-y-3 border-t border-white/[0.07] pt-4">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-mono text-muted-foreground tabular-nums">
-                              {desk.verifiedPrCount} verified{" "}
-                              {desk.verifiedPrCount === 1 ? "PR" : "PRs"}
-                            </span>
-                            <span className="font-mono text-foreground tabular-nums">
-                              {desk.completedMissions}/{desk.totalMissions}{" "}
-                              missions
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                            <div
-                              className="h-full w-full origin-left rounded-full bg-brand transition-transform duration-200 ease-out"
-                              style={{ transform: `scaleX(${progressPct / 100})` }}
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => onOpenDesk(desk)}
-                            className="glass-control group/btn flex min-h-10 w-full items-center justify-between rounded-xl bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.1] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                          >
-                            <span>Open Desk Brief</span>
-                            <ArrowRight
-                              className="size-3.5 text-muted-foreground transition-transform [@media(hover:hover)_and_(pointer:fine)]:group-hover/btn:translate-x-0.5"
-                              aria-hidden="true"
-                            />
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
           </main>
         ) : (
           /* Missions Tab View */
@@ -588,8 +408,8 @@ export function HomeDashboard({
                       className={cn(
                         "min-h-8 rounded-md px-3 py-1 text-xs font-medium transition-colors active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                         isSelected
-                          ? "bg-[#ecece6] text-[#111315]"
-                          : "bg-white/[0.05] text-muted-foreground hover:bg-white/[0.1] hover:text-foreground",
+                          ? "bg-[#FCE9EC] text-[#B42137]"
+                          : "bg-[#F8F1F0] text-muted-foreground hover:bg-[#EFE3E2] hover:text-foreground",
                       )}
                     >
                       {role}
@@ -600,14 +420,16 @@ export function HomeDashboard({
             </div>
 
             {filteredMissions.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-white/15 py-10 text-center text-sm text-muted-foreground">
-                No missions match the selected role filter.
+              <div className="rounded-xl border border-dashed border-[#E8DEDD] py-10 text-center text-sm text-muted-foreground">
+                {missions.length === 0
+                  ? "Open a desk and select an issue to start your first mission."
+                  : "No missions match the selected role filter."}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-white/[0.08] font-mono text-[11px] text-muted-foreground uppercase">
+                    <tr className="border-b border-[#E8DEDD] font-mono text-[11px] text-muted-foreground uppercase">
                       <th className="py-3 pr-4 font-medium">Mission</th>
                       <th className="py-3 pr-4 font-medium">Role @ Repo</th>
                       <th className="py-3 pr-4 font-medium">Difficulty</th>
@@ -616,11 +438,11 @@ export function HomeDashboard({
                       <th className="py-3 text-right font-medium">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
+                  <tbody className="divide-y divide-[#EFE6E5]">
                     {filteredMissions.map((mission) => (
                       <tr
                         key={mission.id}
-                        className="transition-colors hover:bg-white/[0.025]"
+                        className="transition-colors hover:bg-[#FBF6F5]"
                       >
                         <td className="py-3.5 pr-4">
                           <div className="font-medium text-foreground">
@@ -643,7 +465,7 @@ export function HomeDashboard({
                           @ {mission.repoFullName}
                         </td>
                         <td className="py-3.5 pr-4">
-                          <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-xs text-foreground/85">
+                          <span className="rounded-md bg-[#F8F1F0] px-2 py-0.5 font-mono text-xs text-foreground/85">
                             {mission.difficulty}
                           </span>
                         </td>
@@ -657,7 +479,7 @@ export function HomeDashboard({
                           <button
                             type="button"
                             onClick={() => onResumeMission(mission)}
-                            className="glass-control inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.12] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                            className="glass-control inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#F8F1F0] px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-[#EFE3E2] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                           >
                             <span>
                               {mission.status === "completed"

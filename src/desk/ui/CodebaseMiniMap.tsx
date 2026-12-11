@@ -66,7 +66,7 @@ export function CodebaseMiniMap({
     return (
       <div
         className={cn(
-          "rounded-xl border border-dashed border-white/12 bg-white/[0.02] px-4 py-6 text-center text-xs text-muted-foreground",
+          "rounded-xl border border-dashed border-[#E8DEDD] bg-[#FBF6F5] px-4 py-6 text-center text-xs text-muted-foreground",
           className,
         )}
       >
@@ -87,7 +87,7 @@ export function CodebaseMiniMap({
           <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
             Spotlight Codebase Mini-Map
           </span>
-          <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+          <span className="rounded bg-[#F8F1F0] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
             {nodes.length} {nodes.length === 1 ? "folder" : "folders"}
           </span>
         </div>
@@ -95,12 +95,12 @@ export function CodebaseMiniMap({
         <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="size-2 rounded-full bg-teal-400 ring-2 ring-teal-400/25"
+              className="size-2 rounded-full bg-[#D22D44] ring-2 ring-[#F7C7CF]"
               aria-hidden="true"
             />
-            <span>Issue Scope</span>
+            <span>Suggested Scope</span>
             {stats.scopeCount > 0 ? (
-              <span className="font-mono text-teal-300 tabular-nums">
+              <span className="font-mono text-[#B42137] tabular-nums">
                 ({stats.scopeCount})
               </span>
             ) : null}
@@ -108,7 +108,7 @@ export function CodebaseMiniMap({
 
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="size-2 rounded-full bg-sky-400/90"
+              className="size-2 rounded-full bg-[#2563EB]"
               aria-hidden="true"
             />
             <span>Your Territory</span>
@@ -142,12 +142,12 @@ export function CodebaseMiniMap({
               className={cn(
                 "flex flex-col justify-between gap-2.5 rounded-xl p-3.5 transition-[opacity,background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
                 highlighted &&
-                  "bg-teal-500/[0.09] opacity-100 ring-1 ring-inset ring-teal-400/75 shadow-[inset_0_1px_0_rgba(45,212,191,0.28),0_0_0_1px_rgba(45,212,191,0.18)]",
+                  "bg-[#FCE9EC] opacity-100 ring-1 ring-inset ring-[#D22D44] shadow-[inset_0_1px_0_rgba(45,212,191,0.28),0_0_0_1px_rgba(45,212,191,0.18)]",
                 !highlighted &&
                   inTerritory &&
-                  "bg-white/[0.05] opacity-100 ring-1 ring-inset ring-white/[0.15]",
+                  "bg-[#F8F1F0] opacity-100 ring-1 ring-inset ring-[#E8DEDD]",
                 isUnrelated &&
-                  "bg-white/[0.02] opacity-60 ring-1 ring-inset ring-white/[0.06]",
+                  "bg-[#FBF6F5] opacity-60 ring-1 ring-inset ring-[#E8DEDD]",
               )}
             >
               <div className="space-y-1.5">
@@ -155,7 +155,7 @@ export function CodebaseMiniMap({
                   <div className="flex min-w-0 items-center gap-1.5">
                     {highlighted ? (
                       <FolderOpen
-                        className="size-3.5 shrink-0 text-teal-300"
+                        className="size-3.5 shrink-0 text-[#B42137]"
                         aria-hidden="true"
                       />
                     ) : (
@@ -163,7 +163,7 @@ export function CodebaseMiniMap({
                         className={cn(
                           "size-3.5 shrink-0",
                           inTerritory
-                            ? "text-sky-300"
+                            ? "text-[#1D4ED8]"
                             : "text-muted-foreground/80",
                         )}
                         aria-hidden="true"
@@ -174,7 +174,7 @@ export function CodebaseMiniMap({
                       className={cn(
                         "truncate font-mono text-xs font-medium",
                         highlighted
-                          ? "text-teal-200"
+                          ? "text-[#B42137]"
                           : inTerritory
                             ? "text-foreground"
                             : "text-foreground/80",
@@ -185,15 +185,15 @@ export function CodebaseMiniMap({
                   </div>
 
                   {highlighted ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-teal-400/18 px-1.5 py-0.5 font-mono text-[10px] font-medium text-teal-200 ring-1 ring-inset ring-teal-400/35">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#FCE9EC] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#B42137] ring-1 ring-inset ring-[#F7C7CF]">
                       <span
-                        className="size-1.5 rounded-full bg-teal-300"
+                        className="size-1.5 rounded-full bg-[#E0566E]"
                         aria-hidden="true"
                       />
-                      Issue Scope
+                      Suggested Scope
                     </span>
                   ) : inTerritory ? (
-                    <span className="inline-flex shrink-0 items-center rounded-md bg-sky-400/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-sky-200 ring-1 ring-inset ring-sky-400/25">
+                    <span className="inline-flex shrink-0 items-center rounded-md bg-[#E3ECFF] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#1D4ED8] ring-1 ring-inset ring-[#BFD4FF]">
                       Your Territory
                     </span>
                   ) : null}
@@ -207,17 +207,9 @@ export function CodebaseMiniMap({
                 </p>
               </div>
 
-              <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2">
-                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-                  ~{node.fileCountEstimate}{" "}
-                  {node.fileCountEstimate === 1 ? "file" : "files"}
-                </span>
-                {highlighted && inTerritory ? (
-                  <span className="font-mono text-[10px] text-sky-300/85">
-                    Your Territory
-                  </span>
-                ) : null}
-              </div>
+              {highlighted && inTerritory ? (
+                <span className="font-mono text-[10px] text-[#1D4ED8]">Your Territory</span>
+              ) : null}
             </div>
           );
         })}

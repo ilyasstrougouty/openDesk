@@ -1,3 +1,4 @@
+import { scoreRoleIssue } from "@/desk/service/role-discovery";
 import type { Desk } from "@/desk/types";
 import { fetchRepoSnapshot } from "@/github/service/github-service";
 import type { GitHubIssue, GitHubRepoSnapshot } from "@/github/types";
@@ -12,82 +13,56 @@ import {
 interface DirectoryMetadata {
   label: string;
   summary: string;
-  fileCountEstimate: number;
-  roleHints: string[];
 }
 
 const KNOWN_DIR_METADATA: Record<string, DirectoryMetadata> = {
   src: {
     label: "Core Source",
     summary: "Primary application modules, domain services, and runtime logic.",
-    fileCountEstimate: 42,
-    roleHints: ["ai", "frontend", "backend", "core", "bug", "data", "systems"],
   },
   packages: {
     label: "Workspace Packages",
     summary: "Monorepo packages housing core runtime, client router, and shared libraries.",
-    fileCountEstimate: 64,
-    roleHints: ["frontend", "backend", "runtime", "core", "ai"],
   },
   "codex-rs": {
     label: "Rust Core & Sandbox",
     summary: "Multi-crate Rust execution engine, TUI, MCP server, and OS sandbox policies.",
-    fileCountEstimate: 58,
-    roleHints: ["ai", "systems", "sandbox", "cli", "tui"],
   },
   "codex-cli": {
     label: "CLI Wrapper",
     summary: "Command-line entrypoint, argument parsing, and packaging scripts.",
-    fileCountEstimate: 16,
-    roleHints: ["cli", "tui", "frontend"],
   },
   turbopack: {
     label: "Turbopack Engine",
     summary: "Incremental bundler and graph compilation crates for fast dev/build loops.",
-    fileCountEstimate: 54,
-    roleHints: ["backend", "runtime", "systems"],
   },
   tests: {
     label: "Test Suite",
     summary: "Unit, integration, and regression tests verifying contributor changes.",
-    fileCountEstimate: 28,
-    roleHints: ["qa", "test", "eval", "bug", "data", "reliability"],
   },
   test: {
     label: "Test Fixtures",
     summary: "End-to-end, development, and unit test harnesses guarding regressions.",
-    fileCountEstimate: 36,
-    roleHints: ["qa", "test", "eval", "bug"],
   },
   docs: {
     label: "Documentation",
     summary: "Architecture guides, design specs, contributor manuals, and execution plans.",
-    fileCountEstimate: 18,
-    roleHints: ["docs", "qa"],
   },
   scripts: {
     label: "Verification Scripts",
     summary: "Automation, architecture linters, and release/CI helper utilities.",
-    fileCountEstimate: 9,
-    roleHints: ["ai", "qa", "harness", "cli", "tooling"],
   },
   utils: {
     label: "Repo Utilities",
     summary: "Consistency checkers, code quality scripts, and maintainer tooling.",
-    fileCountEstimate: 14,
-    roleHints: ["eval", "test", "qa", "data"],
   },
   examples: {
     label: "Examples",
     summary: "Reference usage scripts, sample pipelines, and runnable demos.",
-    fileCountEstimate: 22,
-    roleHints: ["ai", "data", "docs"],
   },
   ".github": {
     label: "CI & Workflows",
     summary: "GitHub Actions pipelines, issue templates, and automated merge gates.",
-    fileCountEstimate: 7,
-    roleHints: ["qa", "test", "eval", "harness", "reliability"],
   },
 };
 
@@ -114,58 +89,21 @@ function toDisplayLabel(dirName: string): string {
     .join(" ");
 }
 
-function matchesRoleTerritory(
-  dirName: string,
-  territoryPaths: string[],
-  roleSlug: string,
-  roleTitle: string,
-): boolean {
-  const normalizedDir = normalizeDirPath(dirName).toLowerCase();
-  const bareDir = dirName.trim().replace(/^\/+|\/+$/g, "").toLowerCase();
-
-  for (const rawTerritory of territoryPaths) {
-    const t = rawTerritory.trim().replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
-    if (!t) continue;
-    const tFirst = t.split("/")[0] ?? "";
-    if (t === bareDir || t === normalizedDir || t.startsWith(normalizedDir) || tFirst === bareDir) {
-      return true;
-    }
-  }
-
-  const roleHaystack = `${roleSlug} ${roleTitle}`.toLowerCase();
-  const known = KNOWN_DIR_METADATA[bareDir];
-  if (known) {
-    return known.roleHints.some((hint) => roleHaystack.includes(hint));
-  }
-
-  return false;
-}
-
 function buildCodebaseMap(
   snapshot: GitHubRepoSnapshot,
   desk: Desk,
 ): CodebaseNode[] {
-  const seen = new Set<string>();
-  const orderedDirs: string[] = [];
-
-  for (const dir of snapshot.topLevelDirs) {
-    const cleaned = dir.trim().replace(/^\/+|\/+$/g, "");
-    if (!cleaned || seen.has(cleaned.toLowerCase())) continue;
-    seen.add(cleaned.toLowerCase());
-    orderedDirs.push(cleaned);
-  }
-
-  // Ensure every top-level root referenced by desk.territoryPaths appears on the Mini-Map.
-  for (const territoryPath of desk.territoryPaths) {
-    const first = territoryPath.trim().replace(/\\/g, "/").replace(/^\/+/, "").split("/")[0];
-    if (!first || first.includes(".") && first !== ".github") continue;
-    if (!seen.has(first.toLowerCase())) {
-      seen.add(first.toLowerCase());
-      orderedDirs.unshift(first);
-    }
-  }
-
-  const capped = orderedDirs.slice(0, 8);
+  const territoryRoots = new Set(
+    desk.territoryPaths.map((path) => normalizeDirPath(path).split("/")[0].toLowerCase()),
+  );
+  const directories = Array.from(new Set(snapshot.topLevelDirs.map((dir) => normalizeDirPath(dir).slice(0, -1))))
+    .filter(Boolean);
+  const inTerritory = (dir: string) => territoryRoots.has(dir.toLowerCase());
+  const ordered = [
+    ...directories.filter(inTerritory),
+    ...directories.filter((dir) => !inTerritory(dir)),
+  ];
+  const capped = ordered.slice(0, 8);
   const nodes: CodebaseNode[] = capped.map((dirName) => {
     const lower = dirName.toLowerCase();
     const known = KNOWN_DIR_METADATA[lower];
@@ -179,19 +117,9 @@ function buildCodebaseMap(
       summary:
         known?.summary ??
         `Top-level ${dirName} module scanned from ${snapshot.fullName}.`,
-      inRoleTerritory: matchesRoleTerritory(
-        dirName,
-        desk.territoryPaths,
-        desk.roleSlug,
-        desk.roleTitle,
-      ),
-      fileCountEstimate: known?.fileCountEstimate ?? 12,
+      inRoleTerritory: inTerritory(dirName),
     };
   });
-
-  if (nodes.length > 0 && !nodes.some((node) => node.inRoleTerritory)) {
-    nodes[0] = { ...nodes[0], inRoleTerritory: true };
-  }
 
   return nodes;
 }
@@ -366,32 +294,24 @@ function buildBlastRadiusAndDeepDive(
     }
   }
 
-  // Fallback: always highlight at least one in-territory node from the Mini-Map.
-  if (highlighted.size === 0) {
-    const fallbackNode = codebaseMap.find((n) => n.inRoleTerritory) ?? codebaseMap[0];
-    if (fallbackNode) {
-      highlighted.add(fallbackNode.path);
-    }
-  }
-
   const deepDiveFiles: SectionDeepDiveFile[] = uniqueFiles.map((filePath, index) => {
     if (index === 0) {
       return {
         path: filePath,
-        roleInIssue: `Primary ${desk.roleTitle} implementation target owning the reported behavior.`,
+        roleInIssue: `Possible implementation location for the ${desk.roleTitle} role.`,
         changeHint: `Isolate the faulty branch for #${issue.number} and guard boundary inputs without altering public signatures.`,
       };
     }
     if (index === uniqueFiles.length - 1) {
       return {
         path: filePath,
-        roleInIssue: "Red -> Green acceptance test reproducing the issue deterministically.",
+        roleInIssue: "Suggested location for a regression test.",
         changeHint: `Write a failing test asserting the expected outcome for #${issue.number}, then confirm it turns green after the fix.`,
       };
     }
     return {
       path: filePath,
-      roleInIssue: "Supporting schema/helper layer validating inputs and state transitions.",
+      roleInIssue: "Possible location for supporting validation or helper logic.",
       changeHint: "Keep validation strict and ensure error diagnostics remain clear and actionable.",
     };
   });
@@ -419,9 +339,12 @@ function buildScopedIssues(
   desk: Desk,
   codebaseMap: CodebaseNode[],
 ): ScopedIssueCard[] {
-  const sourceIssues = snapshot.openIssues.slice(0, 5);
+  const ranked = snapshot.openIssues.map((issue) => ({
+    issue,
+    score: scoreRoleIssue(desk.roleTitle, desk.territoryPaths, issue),
+  })).sort((a, b) => b.score - a.score);
 
-  const cards: ScopedIssueCard[] = sourceIssues.map((issue) => {
+  const cards: ScopedIssueCard[] = ranked.slice(0, 5).map(({ issue, score }) => {
     const difficulty = inferDifficulty(issue);
     const {
       blastRadiusFiles,
@@ -430,19 +353,19 @@ function buildScopedIssues(
       suggestedTestCommand,
     } = buildBlastRadiusAndDeepDive(issue, desk, snapshot, codebaseMap);
 
-    const labels =
-      issue.labels.length > 0 ? issue.labels.slice(0, 4) : [desk.roleSlug, "verified-scope"];
+    const labels = issue.labels.slice(0, 4);
 
     const plainEnglishSummary =
       issue.summary.trim().length > 0
         ? issue.summary.trim()
-        : `Scoped for ${desk.roleTitle}: reproduce and resolve "${issue.title}" inside your territory.`;
+        : issue.title;
 
-    const deepDiveSummary = `Issue #${issue.number} maps to ${blastRadiusFiles[0]} within your ${desk.roleTitle} territory. Begin by capturing the failure in ${blastRadiusFiles[blastRadiusFiles.length - 1]}, then apply a minimal fix and run ${suggestedTestCommand}.`;
+    const deepDiveSummary = `The scout infers these paths from the issue title and your ${desk.roleTitle} role. Check the repository for the actual implementation and test locations.`;
 
     return {
       id: `issue-${desk.id}-${issue.number}`,
       issueNumber: issue.number,
+      roleMatch: score > 0,
       title: issue.title,
       issueUrl: issue.url,
       difficulty,

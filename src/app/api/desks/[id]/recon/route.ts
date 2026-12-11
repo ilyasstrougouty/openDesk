@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { listDesks } from "@/desk/service/desk-service";
 import { runDeskScout } from "@/harness/service/scout-service";
 
+import type { DeskReconResponse } from "@/harness/types";
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> },
@@ -16,5 +18,5 @@ export async function GET(
   }
 
   const recon = await runDeskScout(desk);
-  return NextResponse.json({ recon }, { status: 200 });
+  return NextResponse.json<DeskReconResponse>({ recon }, { status: 200 });
 }

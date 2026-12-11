@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { GET as getDashboard } from "@/app/api/dashboard/route";
 import { POST as postWorkbenchAction } from "@/app/api/missions/workbench/[id]/action/route";
 import { POST as startWorkbench } from "@/app/api/missions/workbench/route";
 import { MissionWorkbenchSessionSchema } from "@/mission/types";
@@ -82,6 +83,11 @@ describe("Milestone 3: Red -> Green -> Verified Workbench & Mechanical PR Lock",
     expect(redSession.comprehensionQuestions).toHaveLength(2);
 
     const sessionId: string = redSession.id;
+    expect(redSession.runtimeMode).toBe("simulation");
+    const openedDashboard = await (await getDashboard()).json();
+    expect(openedDashboard.activeMission).toMatchObject({
+      deskId: redSession.deskId, issueNumber: 9042, status: "in_progress", stage: "red",
+    });
 
     // 2. Mechanical PR Lock cannot be bypassed while locked
     const earlyExportRes = await buildActionRequest(sessionId, {
@@ -125,6 +131,10 @@ describe("Milestone 3: Red -> Green -> Verified Workbench & Mechanical PR Lock",
 
     const verifiedSession = greenLoopPayload.session;
     expect(verifiedSession.stage).toBe("verified");
+    const progressedDashboard = await (await getDashboard()).json();
+    expect(progressedDashboard.activeMission).toMatchObject({
+      issueNumber: 9042, stage: "verified", checksPassed: 4,
+    });
     expect(verifiedSession.greenAttempts).toHaveLength(2);
     expect(verifiedSession.greenAttempts[1].attemptNumber).toBe(2);
     expect(verifiedSession.greenAttempts[1].status).toBe("passed");

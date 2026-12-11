@@ -6,7 +6,6 @@ export const CodebaseNodeSchema = z.object({
   label: z.string(),
   summary: z.string(),
   inRoleTerritory: z.boolean(),
-  fileCountEstimate: z.number().int().min(1),
 });
 
 export type CodebaseNode = z.infer<typeof CodebaseNodeSchema>;
@@ -22,6 +21,7 @@ export type SectionDeepDiveFile = z.infer<typeof SectionDeepDiveFileSchema>;
 export const ScopedIssueCardSchema = z.object({
   id: z.string(),
   issueNumber: z.number().int().positive(),
+  roleMatch: z.boolean().default(false),
   title: z.string(),
   issueUrl: z.string().url(),
   difficulty: z.enum(["Easy", "Medium", "Hard"]),
@@ -50,3 +50,6 @@ export const DeskReconSchema = z.object({
 });
 
 export type DeskRecon = z.infer<typeof DeskReconSchema>;
+
+export const DeskReconResponseSchema = z.object({ recon: DeskReconSchema });
+export type DeskReconResponse = z.infer<typeof DeskReconResponseSchema>;

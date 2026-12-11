@@ -1,6 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { LandingHero } from "./LandingHero";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { CheckCircle2, Info, X } from "lucide-react";
@@ -12,31 +12,17 @@ import {
   type EnrollDeskInput,
 } from "@/desk/types";
 import {
-  HarnessRuntimeInfoSchema,
   MissionSchema,
-  type HarnessRuntimeInfo,
   type Mission,
-  type MissionWorkbenchSession,
+
   type StartWorkbenchInput,
 } from "@/mission/types";
-import { MissionWorkbench } from "@/mission/ui/MissionWorkbench";
+import { LocalWorkbench } from "@/mission/ui/LocalWorkbench";
 import type { ScopedIssueCard } from "@/harness/types";
 import { UserProfileSchema, type UserProfile } from "@/profile/types";
 import { HomeDashboard } from "@/profile/ui/HomeDashboard";
 import { RoleScannerDrawer } from "@/desk/ui/RoleScannerDrawer";
 import { DeskView } from "@/desk/ui/DeskView";
-
-const DeskIntroScene = dynamic(() => import("./DeskIntroScene"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-screen w-screen items-center justify-center bg-[#0E1012]">
-      <div className="flex items-center gap-2.5 font-mono text-xs text-muted-foreground">
-        <span className="size-2 animate-pulse rounded-full bg-brand" />
-        <span>Loading 3D Desk…</span>
-      </div>
-    </div>
-  ),
-});
 
 const DashboardPayloadSchema = z.object({
   profile: UserProfileSchema,
@@ -44,7 +30,6 @@ const DashboardPayloadSchema = z.object({
   activeMission: MissionSchema.nullable().optional(),
   missions: z.array(MissionSchema),
   curatedRepos: z.array(CuratedRepoSchema),
-  runtime: HarnessRuntimeInfoSchema.optional(),
 });
 
 const DesksMutationResponseSchema = z.object({
@@ -57,7 +42,6 @@ interface DashboardState {
   desks: Desk[];
   missions: Mission[];
   curatedRepos: CuratedRepo[];
-  runtime?: HarnessRuntimeInfo;
 }
 
 interface ToastNotice {
@@ -78,6 +62,11 @@ export function OpenDeskShell() {
     "dashboard",
   );
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [initialRepoInput, setInitialRepoInput] = useState("");
+  const closeScanner = useCallback(() => {
+    setIsScannerOpen(false);
+    setInitialRepoInput("");
+  }, []);
   const [removingDeskId, setRemovingDeskId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
   const [isToastVisible, setIsToastVisible] = useState(false);
@@ -129,7 +118,6 @@ export function OpenDeskShell() {
         desks: parsed.data.desks,
         missions: parsed.data.missions,
         curatedRepos: parsed.data.curatedRepos,
-        runtime: parsed.data.runtime,
       });
     } catch (error) {
       setLoadError(
@@ -193,13 +181,14 @@ export function OpenDeskShell() {
       setDashboard((prev) =>
         prev ? { ...prev, desks: parsed.data.desks } : prev,
       );
-      setIsScannerOpen(false);
+      setActiveDeskId(parsed.data.desk?.id ?? null);
+      closeScanner();
       showToast(
         "success",
         `Enrolled as ${input.roleTitle} @ ${input.repoFullName}`,
       );
     },
-    [showToast],
+    [showToast, closeScanner],
   );
 
   const handleRemoveDesk = useCallback(
@@ -260,6 +249,10 @@ export function OpenDeskShell() {
     [dashboard],
   );
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [viewMode, activeDeskId, workbenchInput]);
+
   const handleOpenDesk = useCallback((desk: Desk) => {
     setWorkbenchInput(null);
     setActiveDeskId(desk.id);
@@ -292,19 +285,19 @@ export function OpenDeskShell() {
     void fetchDashboard();
   }, [workbenchOrigin, fetchDashboard]);
 
-  const handlePrExported = useCallback(
-    (session: MissionWorkbenchSession) => {
-      showToast(
-        "success",
-        `Draft PR exported for #${session.issueNumber} — all verification gates passed!`,
-      );
-      void fetchDashboard();
-    },
-    [showToast, fetchDashboard],
-  );
-
   if (viewMode === "intro") {
-    return <DeskIntroScene onEnter={handleEnterDashboard} />;
+    const openScanner = (repoInput = "") => {
+      setInitialRepoInput(repoInput);
+      setIsScannerOpen(true);
+      handleEnterDashboard();
+    };
+    return (
+      <LandingHero
+        onEnterStudio={handleEnterDashboard}
+        onScanRepo={openScanner}
+        onExploreRepos={() => openScanner()}
+      />
+    );
   }
 
   return (
@@ -315,7 +308,7 @@ export function OpenDeskShell() {
     >
       {dashboard ? (
         workbenchInput ? (
-          <MissionWorkbench
+          <LocalWorkbench
             initialInput={workbenchInput}
             backLabel={
               workbenchOrigin === "desk" && activeDesk
@@ -323,7 +316,7 @@ export function OpenDeskShell() {
                 : "Back to Dashboard"
             }
             onBack={handleBackFromWorkbench}
-            onPrExported={handlePrExported}
+            onPushed={() => { showToast("success", "Verified branch pushed."); void fetchDashboard(); }}
           />
         ) : activeDesk ? (
           <DeskView
@@ -333,23 +326,25 @@ export function OpenDeskShell() {
           />
         ) : (
           <>
-            <HomeDashboard
-              profile={dashboard.profile}
-              desks={dashboard.desks}
-              missions={dashboard.missions}
-              runtime={dashboard.runtime}
-              isRemovingDeskId={removingDeskId}
-              onOpenScanner={() => setIsScannerOpen(true)}
-              onStepBackToDesk={handleStepBackToDesk}
-              onRemoveDesk={(id) => void handleRemoveDesk(id)}
-              onResumeMission={handleResumeMission}
-              onOpenDesk={handleOpenDesk}
-            />
+            <div inert={isScannerOpen}>
+              <HomeDashboard
+                profile={dashboard.profile}
+                desks={dashboard.desks}
+                missions={dashboard.missions}
+                isRemovingDeskId={removingDeskId}
+                onOpenScanner={(repo = "") => { setInitialRepoInput(repo); setIsScannerOpen(true); }}
+                onStepBackToDesk={handleStepBackToDesk}
+                onRemoveDesk={(id) => void handleRemoveDesk(id)}
+                onResumeMission={handleResumeMission}
+                onOpenDesk={handleOpenDesk}
+              />
+            </div>
             <RoleScannerDrawer
               isOpen={isScannerOpen}
               curatedRepos={dashboard.curatedRepos}
               enrolledDesks={dashboard.desks}
-              onClose={() => setIsScannerOpen(false)}
+              initialRepoInput={initialRepoInput}
+              onClose={closeScanner}
               onEnrollRole={handleEnrollRole}
             />
           </>
@@ -410,7 +405,7 @@ export function OpenDeskShell() {
               tabIndex={isToastVisible ? 0 : -1}
               onClick={dismissToast}
               aria-label="Dismiss notification"
-              className="ml-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="ml-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-[#F4EAE9] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>

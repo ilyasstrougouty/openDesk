@@ -50,6 +50,10 @@ function cloneSession(session: MissionWorkbenchSession): MissionWorkbenchSession
   };
 }
 
+export function listWorkbenchSessions(): MissionWorkbenchSession[] {
+  return Object.values(readStoreState().sessions).map(cloneSession);
+}
+
 export function getSession(id: string): MissionWorkbenchSession | undefined {
   const found = readStoreState().sessions[id];
   return found ? cloneSession(found) : undefined;

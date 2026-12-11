@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { RepositoryLookupError } from "@/github/service/github-service";
 import { scanRepository } from "@/desk/service/desk-service";
 import { RepoScanRequestSchema } from "@/desk/types";
 
@@ -26,6 +27,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to scan repository.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    const status = error instanceof RepositoryLookupError ? error.status : 400;
+    return NextResponse.json({ error: message }, { status });
   }
 }

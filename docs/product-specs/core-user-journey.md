@@ -4,17 +4,20 @@
 - **Last Updated:** 2026-12-10
 
 ## Overview
-Defines the 5-screen core flow for OpenDesk—starting from a video-game-inspired 3D Desk entry screen that zooms into the monitor, through the Profile Dashboard, dynamic Role (Desk) enrollment, scoped Mission selection, and the Red → Green → Verified pipeline.
+Defines the 5-screen core flow for OpenDesk in one unified **Editorial Ink & Crimson Studio** daylight design—starting from a self-explanatory 2D Landing Hero with an inline GitHub repo scanner, through the Profile Dashboard, dynamic Role (Desk) enrollment, scoped Mission selection, and the Red → Green → Verified pipeline.
 
 ---
 
-## Screen 0: 3D Desk Start Screen (Video-Game Entry)
-The opening experience built with Three.js (`@react-three/fiber` + `@react-three/drei`).
+## Screen 0: 2D Editorial Landing Hero (Repo Input & Live Preview)
+The instant-loading 2D entry screen explaining OpenDesk to first-time visitors in under 5 seconds.
 
-- **3D Scene:** A stylized, cozy developer desk featuring a monitor, mechanical keyboard, stacked books, pen cup, warm desk lamp, and subtle mouse-driven camera parallax.
-- **Start Prompt:** The glowing monitor displays a crisp preview with **`PRESS ANY KEY OR CLICK TO ENTER`**.
-- **Zoom-In Transition:** Pressing any key or clicking smoothly dollies the 3D camera straight into the monitor screen (~700ms) and crossfades into Screen 1 (Home Dashboard), unmounting the 3D canvas while the user works for zero GPU overhead.
-- **Step Back:** A subtle control on the dashboard lets the user zoom back out to the 3D desk at any time.
+- **Top Navigation:** `OPENDESK` crimson mark, outlined pill navigation (`How It Works`, `Verification Gate`, `Explore Repos`, `Docs`), and `Open Studio ↗` crimson CTA.
+- **Hero Value Prop & Inline Scanner:**
+  - Eyebrow pill: `Verified Open Source Contributions`
+  - Headline: **`Ship Open Source PRs That Actually Merge.`**
+  - Subhead: *"Paste any GitHub repo—OpenDesk maps the codebase, matches issues to your skills, and verifies your fix locally before you push."*
+  - Live inline GitHub URL input (`github.com/vercel/next.js`) + `Scan Repo →` crimson CTA + clickable starter chips (`vercel/next.js`, `supabase/supabase`, `tailwindlabs/tailwindcss`) that enter the studio and scan immediately.
+- **Interactive Studio Preview Window:** Ink-framed (`1.5px solid #19181B`) + blush-offset window previewing `Role: AI Engineer • openDesk`, `Issue #42 · Fix eval runner`, the 3-step `1. Bug Reproduced → 2. Fix & CI Passed → 3. PR Unlocked ✓` flow, crimson Activity Heatmap, and `Matched Issues`.
 
 ---
 

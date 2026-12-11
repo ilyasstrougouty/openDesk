@@ -299,6 +299,86 @@ async function fetchGitHubJson<T>(
   }
 }
 
+export class RepositoryLookupError extends Error {
+  constructor(message: string, readonly status: 404 | 503) {
+    super(message);
+  }
+}
+
+export interface RepositoryRoleIssue {
+  number: number;
+  title: string;
+  labels: string[];
+}
+
+export async function fetchRoleEvidence(owner: string, name: string) {
+  const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
+  const repo = await fetchGitHubJson<GitHubRepoApiResponse>(base);
+  if (!repo.ok) {
+    if (repo.status === 404) {
+      throw new RepositoryLookupError("Repository not found. Check the name and make sure it is public.", 404);
+    }
+    throw new RepositoryLookupError("GitHub is unavailable. Try again or choose a curated repository.", 503);
+  }
+
+  const [root, issueResponse] = await Promise.all([
+    fetchGitHubJson<GitHubContentItemApiResponse[]>(`${base}/contents`),
+    fetchGitHubJson<GitHubIssueApiResponse[]>(`${base}/issues?state=open&per_page=50`),
+  ]);
+  if (!root.ok && root.status !== 404) {
+    throw new RepositoryLookupError("GitHub could not return the repository files. Try scanning again.", 503);
+  }
+  const entries = root.ok && Array.isArray(root.data) ? root.data : [];
+  const paths: string[] = [];
+  const containers: string[] = [];
+  for (const entry of entries) {
+    if (typeof entry?.name !== "string") continue;
+    if (entry.type === "dir") {
+      paths.push(`${entry.name}/`);
+      if (["packages", "apps", "crates", "src", "lib", ".github"].includes(entry.name)) {
+        containers.push(entry.name);
+      }
+    } else if (entry.type === "file") {
+      paths.push(entry.name);
+    }
+  }
+  const nested = await Promise.all(containers.map(dir =>
+    fetchGitHubJson<GitHubContentItemApiResponse[]>(`${base}/contents/${encodeURIComponent(dir)}`)
+  ));
+  nested.forEach((response, index) => {
+    if (!response.ok || !Array.isArray(response.data)) return;
+    for (const entry of response.data) {
+      if (typeof entry?.name !== "string") continue;
+      if (entry.type !== "dir" && entry.type !== "file") continue;
+      paths.push(`${containers[index]}/${entry.name}${entry.type === "dir" ? "/" : ""}`);
+    }
+  });
+
+  const issues: RepositoryRoleIssue[] = [];
+  if (issueResponse.ok && Array.isArray(issueResponse.data)) {
+    for (const item of issueResponse.data) {
+      if (item?.pull_request || typeof item?.number !== "number" || typeof item.title !== "string") continue;
+      const labels = (Array.isArray(item.labels) ? item.labels : []).flatMap(label => {
+        const value = typeof label === "string" ? label : label?.name;
+        return typeof value === "string" ? [value] : [];
+      });
+      issues.push({ number: item.number, title: item.title, labels });
+    }
+  }
+
+  const data = repo.data;
+  const fullName = typeof data.full_name === "string" ? data.full_name : `${owner}/${name}`;
+  return {
+    fullName,
+    description: typeof data.description === "string" ? data.description : "",
+    language: typeof data.language === "string" ? data.language : "Multi-language",
+    stars: typeof data.stargazers_count === "number" ? formatStarCount(data.stargazers_count) : "",
+    paths,
+    issues,
+    issuesAvailable: issueResponse.ok,
+  };
+}
+
 function summarizeIssueBody(body: unknown, title: string): string {
   if (typeof body !== "string" || body.trim().length === 0) {
     return `Investigate and resolve "${title}" with a focused regression test.`;

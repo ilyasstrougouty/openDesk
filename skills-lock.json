@@ -85,6 +85,18 @@
       "skillPath": "skills/gestures/SKILL.md",
       "computedHash": "c5265ed71134652ed5ee05593d17f8e2b386d5f5744cec7dc9a0b3103c9b3f58"
     },
+    "hackathon": {
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github",
+      "skillPath": "plugins/champion-kit/skills/hackathon/SKILL.md",
+      "computedHash": "6bb8a6669a5b386d1d078426ca8cada8c1c07848eacb4f7f1d3c0e8b1a18f116"
+    },
+    "hackathon-judging": {
+      "source": "samber/dev-event-organizer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/hackathon-judging/SKILL.md",
+      "computedHash": "3f43cab5ba0281a17b539de0078e44baae2c2979acd8413d55b01e244f63b83b"
+    },
     "impeccable": {
       "source": "pbakaus/impeccable",
       "sourceType": "github",
@@ -108,6 +120,12 @@
       "sourceType": "github",
       "skillPath": "skills/learn-taste/SKILL.md",
       "computedHash": "2c50ae5f563eea2ffce158d677dfd9182b4eb88ec14aff4883061ffcf21c0c44"
+    },
+    "made-to-stick": {
+      "source": "wondelai/skills",
+      "sourceType": "github",
+      "skillPath": "made-to-stick/SKILL.md",
+      "computedHash": "b3c71bded80afd7b28274833639063cf0e36ff67ac6290d9fcbf3c868e8dae21"
     },
     "mobile-native": {
       "source": "emilkowalski/skills",
@@ -174,6 +192,12 @@
       "sourceType": "github",
       "skillPath": "stageshow/SKILL.md",
       "computedHash": "e61d752c729645bd4b96fb8dd6e31769aaaf0c4b409fd4bfc7ef8be79af84774"
+    },
+    "startup-pitch-contest": {
+      "source": "samber/dev-event-organizer-skills",
+      "sourceType": "github",
+      "skillPath": "skills/startup-pitch-contest/SKILL.md",
+      "computedHash": "6dac9e337ff307f488c064d7bd50f44fbe5d21ed90d30d6596126f2031c1aa87"
     }
   }
 }

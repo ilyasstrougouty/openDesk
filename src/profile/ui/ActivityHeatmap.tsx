@@ -10,11 +10,11 @@ export interface ActivityHeatmapProps {
 }
 
 const LEVEL_CLASSES: Record<ActivityDay["level"], string> = {
-  0: "bg-white/[0.04] ring-white/[0.06]",
-  1: "bg-emerald-500/20 ring-emerald-400/20",
-  2: "bg-emerald-500/40 ring-emerald-400/30",
-  3: "bg-emerald-400/65 ring-emerald-300/40",
-  4: "bg-emerald-400/90 ring-emerald-200/55",
+  0: "bg-[#F8F1F0] ring-[#E8DEDD]",
+  1: "bg-[#E8F8EE] ring-[#BCE8CC]",
+  2: "bg-[#86D9A6] ring-[#BCE8CC]",
+  3: "bg-[#E8F8EE] ring-[#BCE8CC]",
+  4: "bg-[#E8F8EE] ring-[#BCE8CC]",
 };
 
 function formatDisplayDate(isoDate: string): string {
@@ -108,8 +108,8 @@ export function ActivityHeatmap({ heatmap }: ActivityHeatmapProps) {
                 className={cn(
                   "min-h-8 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                   isSelected
-                    ? "bg-[#ecece6] text-[#111315] shadow-xs"
-                    : "bg-white/[0.05] text-muted-foreground hover:bg-white/[0.1] hover:text-foreground",
+                    ? "bg-[#FCE9EC] text-[#B42137] shadow-xs"
+                    : "bg-[#F8F1F0] text-muted-foreground hover:bg-[#EFE3E2] hover:text-foreground",
                 )}
               >
                 {role}
@@ -148,7 +148,7 @@ export function ActivityHeatmap({ heatmap }: ActivityHeatmapProps) {
                     className={cn(
                       "size-3.5 rounded-[3px] ring-1 ring-inset transition-transform duration-100 focus-visible:z-10 focus-visible:scale-125 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand",
                       LEVEL_CLASSES[effectiveLevel],
-                      isInspected && "scale-125 ring-white/70",
+                      isInspected && "scale-125 ring-[#19181B]",
                     )}
                   />
                 );
@@ -168,7 +168,7 @@ export function ActivityHeatmap({ heatmap }: ActivityHeatmapProps) {
                 {formatDisplayDate(inspectedDay.date)}
               </span>
               {inspectedDay.roleTitle ? (
-                <span className="shrink-0 rounded bg-white/[0.08] px-2 py-0.5 font-medium text-foreground">
+                <span className="shrink-0 rounded bg-[#F4EAE9] px-2 py-0.5 font-medium text-foreground">
                   {inspectedDay.roleTitle}
                 </span>
               ) : null}

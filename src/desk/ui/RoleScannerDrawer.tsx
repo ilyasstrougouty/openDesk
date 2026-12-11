@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   Compass,
@@ -25,6 +25,7 @@ import { cn } from "@/lib/cn";
 
 export interface RoleScannerDrawerProps {
   isOpen: boolean;
+  initialRepoInput?: string;
   curatedRepos: CuratedRepo[];
   enrolledDesks: Desk[];
   onClose: () => void;
@@ -32,10 +33,10 @@ export interface RoleScannerDrawerProps {
 }
 
 const ACCENT_RING_CLASSES: Record<RoleAccent, string> = {
-  teal: "bg-teal-400",
-  amber: "bg-amber-400",
-  emerald: "bg-emerald-400",
-  sky: "bg-sky-400",
+  teal: "bg-[#D22D44]",
+  amber: "bg-[#D97706]",
+  emerald: "bg-[#16A34A]",
+  sky: "bg-[#2563EB]",
 };
 
 function StatusGlyphPulse() {
@@ -65,6 +66,7 @@ function parseScannedRepo(payload: unknown): CuratedRepo | null {
 
 export function RoleScannerDrawer({
   isOpen,
+  initialRepoInput = "",
   curatedRepos,
   enrolledDesks,
   onClose,
@@ -80,6 +82,8 @@ export function RoleScannerDrawer({
   const [enrollingKey, setEnrollingKey] = useState<string | null>(null);
   const [enrollError, setEnrollError] = useState<string | null>(null);
 
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const scanController = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -87,7 +91,7 @@ export function RoleScannerDrawer({
   useEffect(() => {
     if (!isOpen) {
       if (previousFocusRef.current) {
-        previousFocusRef.current.focus();
+        previousFocusRef.current.focus({ preventScroll: true });
         previousFocusRef.current = null;
       }
       return;
@@ -98,8 +102,11 @@ export function RoleScannerDrawer({
         ? document.activeElement
         : null;
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const focusTimer = window.setTimeout(() => {
-      inputRef.current?.focus({ preventScroll: true });
+      const target = inputRef.current?.disabled ? closeRef.current : inputRef.current;
+      target?.focus({ preventScroll: true });
     }, 60);
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -111,6 +118,7 @@ export function RoleScannerDrawer({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      document.body.style.overflow = previousOverflow;
       window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", handleKeyDown);
     };
@@ -146,9 +154,12 @@ export function RoleScannerDrawer({
     });
   }, [curatedRepos, curatedQuery]);
 
-  async function handleScanSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmed = repoInput.trim();
+  const scan = useCallback(async (repo: string) => {
+    scanController.current?.abort();
+    const controller = new AbortController();
+    scanController.current = controller;
+    setScannedRepo(null);
+    const trimmed = repo.trim();
     if (trimmed.length < 3) {
       setScanError("Enter a GitHub repository URL or owner/repo.");
       return;
@@ -163,9 +174,11 @@ export function RoleScannerDrawer({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ repoInput: trimmed }),
+        signal: controller.signal,
       });
 
       const data: unknown = await response.json();
+      if (controller.signal.aborted) return;
 
       if (!response.ok) {
         const message =
@@ -186,11 +199,29 @@ export function RoleScannerDrawer({
       }
       setScannedRepo(parsed);
     } catch {
+      if (controller.signal.aborted) return;
       setScanError("Network error while contacting the OpenDesk Scout scanner.");
     } finally {
-      setIsScanning(false);
+      if (!controller.signal.aborted) setIsScanning(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setIsScanning(false);
+    setRepoInput(initialRepoInput);
+    setScanError(null);
+    setEnrollError(null);
+    setScannedRepo(null);
+    setCuratedQuery("");
+    const timer = initialRepoInput
+      ? window.setTimeout(() => void scan(initialRepoInput), 0)
+      : undefined;
+    return () => {
+      window.clearTimeout(timer);
+      scanController.current?.abort();
+    };
+  }, [isOpen, initialRepoInput, scan]);
 
   async function handleEnroll(repo: CuratedRepo, role: DiscoveredRole) {
     const key = `${repo.fullName.toLowerCase()}::${role.slug.toLowerCase()}`;
@@ -249,19 +280,19 @@ export function RoleScannerDrawer({
           </div>
 
           <div className="flex shrink-0 items-center gap-2 font-mono text-xs text-muted-foreground">
-            <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-foreground/85">
+            <span className="rounded-md bg-[#F8F1F0] px-2 py-0.5 text-foreground/85">
               {repo.language}
             </span>
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <Star className="size-3 text-amber-400" aria-hidden="true" />
+            {repo.stars && <span className="inline-flex items-center gap-1 tabular-nums">
+              <Star className="size-3 text-[#B45309]" aria-hidden="true" />
               {repo.stars}
-            </span>
+            </span>}
             <a
               href={repo.url}
               target="_blank"
               rel="noreferrer"
               aria-label={`Open ${repo.fullName} on GitHub`}
-              className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[#F4EAE9] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
@@ -269,12 +300,12 @@ export function RoleScannerDrawer({
         </div>
 
         {/* Orientation & House Rules */}
-        <div className="rounded-xl bg-white/[0.03] p-3.5 text-xs">
+        <div className="rounded-xl bg-[#FBF6F5] p-3.5 text-xs">
           <p className="leading-relaxed text-foreground/90">
             {repo.orientationSummary}
           </p>
           {repo.houseRules.length > 0 ? (
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-2.5">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[#E8DEDD] pt-2.5">
               <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
                 <Shield className="size-3" aria-hidden="true" />
                 House rules:
@@ -282,7 +313,7 @@ export function RoleScannerDrawer({
               {repo.houseRules.map((rule) => (
                 <span
                   key={rule}
-                  className="rounded bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                  className="rounded bg-[#F8F1F0] px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
                 >
                   {rule}
                 </span>
@@ -292,6 +323,17 @@ export function RoleScannerDrawer({
         </div>
 
         {/* Discovered Roles Grid */}
+        {repo.roles.length === 0 && (
+          <div className="rounded-xl border border-dashed border-[#E8DEDD] p-4" role="status">
+            <p className="text-sm font-semibold">No contributor areas found</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Scan another repository or{" "}
+              <a href={repo.url} target="_blank" rel="noreferrer" className="text-brand underline">
+                explore this project on GitHub
+              </a>.
+            </p>
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {repo.roles.map((role) => {
             const key = `${repo.fullName.toLowerCase()}::${role.slug.toLowerCase()}`;
@@ -301,7 +343,7 @@ export function RoleScannerDrawer({
             return (
               <div
                 key={role.id}
-                className="flex flex-col justify-between gap-3 rounded-xl bg-white/[0.04] p-3.5 ring-1 ring-inset ring-white/[0.06]"
+                className="flex flex-col justify-between gap-3 rounded-xl bg-[#F8F1F0] p-3.5 ring-1 ring-inset ring-[#E8DEDD]"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
@@ -317,10 +359,10 @@ export function RoleScannerDrawer({
                         {role.title}
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                    {role.issueCount !== undefined && <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                       {role.issueCount}{" "}
                       {role.issueCount === 1 ? "issue" : "issues"}
-                    </span>
+                    </span>}
                   </div>
 
                   <p className="text-xs leading-relaxed text-muted-foreground">
@@ -331,7 +373,7 @@ export function RoleScannerDrawer({
                     {role.territoryPaths.slice(0, 3).map((path) => (
                       <span
                         key={path}
-                        className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-foreground/80"
+                        className="rounded bg-[#F8F1F0] px-1.5 py-0.5 font-mono text-[10px] text-foreground/80"
                       >
                         {path}
                       </span>
@@ -388,7 +430,7 @@ export function RoleScannerDrawer({
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/65 backdrop-blur-xs"
+        className="absolute inset-0 bg-[#141316]/35 backdrop-blur-xs"
         onClick={onClose}
       />
 
@@ -403,7 +445,7 @@ export function RoleScannerDrawer({
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-6 py-4">
+        <div className="flex items-center justify-between gap-4 border-b border-[#E8DEDD] px-6 py-4">
           <div className="flex items-center gap-2.5">
             <Compass className="size-4 text-brand" aria-hidden="true" />
             <div>
@@ -411,11 +453,10 @@ export function RoleScannerDrawer({
                 id="role-scanner-title"
                 className="text-base font-semibold tracking-tight text-foreground"
               >
-                Find a Role &amp; Repo Scanner
+                Find a role
               </h2>
               <p className="text-xs text-muted-foreground">
-                Scan any GitHub repo with the read-only Scout or pick a curated
-                OSS project.
+                Find contributor roles in a public GitHub repository or choose a curated project.
               </p>
             </div>
           </div>
@@ -423,15 +464,16 @@ export function RoleScannerDrawer({
           <button
             type="button"
             onClick={onClose}
+            ref={closeRef}
             aria-label="Close role scanner"
-            className="glass-control inline-flex size-10 items-center justify-center rounded-xl bg-white/[0.06] text-muted-foreground transition-colors hover:bg-white/[0.12] hover:text-foreground active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="glass-control inline-flex size-10 items-center justify-center rounded-xl bg-[#F8F1F0] text-muted-foreground transition-colors hover:bg-[#EFE3E2] hover:text-foreground active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-6 py-5">
           {/* Custom GitHub Repo Scanner */}
           <section aria-label="Custom GitHub repository scanner" className="space-y-3">
             <div className="flex items-center justify-between">
@@ -447,7 +489,10 @@ export function RoleScannerDrawer({
             </div>
 
             <form
-              onSubmit={(event) => void handleScanSubmit(event)}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void scan(repoInput);
+              }}
               className="flex flex-col gap-2.5 sm:flex-row"
             >
               <div className="relative flex-1">
@@ -463,7 +508,7 @@ export function RoleScannerDrawer({
                   onChange={(event) => setRepoInput(event.target.value)}
                   placeholder="e.g. openai/codex or vercel/next.js"
                   disabled={isScanning}
-                  className="h-11 w-full rounded-xl bg-white/[0.06] pr-3.5 pl-10 font-mono text-sm text-foreground ring-1 ring-inset ring-white/[0.1] placeholder:text-muted-foreground/70 focus:outline-2 focus:outline-offset-0 focus:outline-brand disabled:opacity-60"
+                  className="h-11 w-full rounded-xl bg-[#F8F1F0] pr-3.5 pl-10 font-mono text-sm text-foreground ring-1 ring-inset ring-[#E8DEDD] placeholder:text-muted-foreground/70 focus:outline-2 focus:outline-offset-0 focus:outline-brand disabled:opacity-60"
                 />
               </div>
 
@@ -488,7 +533,7 @@ export function RoleScannerDrawer({
               <div
                 role="status"
                 aria-live="polite"
-                className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] px-4 py-3 text-xs ring-1 ring-inset ring-white/[0.07]"
+                className="flex items-center justify-between gap-3 rounded-xl bg-[#F8F1F0] px-4 py-3 text-xs ring-1 ring-inset ring-[#E8DEDD]"
               >
                 <div className="flex items-center gap-3">
                   <StatusGlyphPulse />
@@ -523,48 +568,60 @@ export function RoleScannerDrawer({
 
             {scannedRepo ? (
               <div className="pt-1">
-                {renderRepoCard(scannedRepo, "Scout Result")}
+                {renderRepoCard(scannedRepo, scannedRepo.scanSource === "curated" ? "GitHub unavailable · Curated profile" : "GitHub scan")}
               </div>
             ) : null}
           </section>
 
           {/* Divider */}
-          <div className="border-t border-white/[0.08]" />
+          <div className="border-t border-[#E8DEDD]" />
 
-          {/* Curated OSS Repos & Roles */}
-          <section aria-label="Curated OSS repositories" className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                Curated OSS Repos &amp; Roles
-              </h3>
+          {scannedRepo ? (
+            <button
+              type="button"
+              onClick={() => {
+                setScannedRepo(null);
+                setEnrollError(null);
+              }}
+              className="min-h-10 rounded-lg px-3 text-sm font-medium text-brand underline focus-visible:outline-2"
+            >
+              Browse curated projects
+            </button>
+          ) : !isScanning && (
+            <section aria-label="Curated OSS repositories" className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                  Curated OSS Repos &amp; Roles
+                </h3>
 
-              <div className="relative w-full sm:w-60">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={curatedQuery}
-                  onChange={(event) => setCuratedQuery(event.target.value)}
-                  placeholder="Filter repos or roles…"
-                  aria-label="Filter curated repositories or roles"
-                  className="h-9 w-full rounded-lg bg-white/[0.05] pr-3 pl-8 text-xs text-foreground ring-1 ring-inset ring-white/[0.08] placeholder:text-muted-foreground/70 focus:outline-2 focus:outline-offset-0 focus:outline-brand"
-                />
+                <div className="relative w-full sm:w-60">
+                  <Search
+                    className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={curatedQuery}
+                    onChange={(event) => setCuratedQuery(event.target.value)}
+                    placeholder="Filter repos or roles…"
+                    aria-label="Filter curated repositories or roles"
+                    className="h-9 w-full rounded-lg bg-[#F8F1F0] pr-3 pl-8 text-xs text-foreground ring-1 ring-inset ring-[#E8DEDD] placeholder:text-muted-foreground/70 focus:outline-2 focus:outline-offset-0 focus:outline-brand"
+                  />
+                </div>
               </div>
-            </div>
 
-            {filteredCurated.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-white/15 py-8 text-center text-xs text-muted-foreground">
-                No curated repositories match &ldquo;{curatedQuery}&rdquo;. Try
-                scanning it directly above.
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {filteredCurated.map((repo) => renderRepoCard(repo))}
-              </div>
-            )}
-          </section>
+              {filteredCurated.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#E8DEDD] py-8 text-center text-xs text-muted-foreground">
+                  No curated repositories match &ldquo;{curatedQuery}&rdquo;. Try
+                  scanning it directly above.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {filteredCurated.map((repo) => renderRepoCard(repo))}
+                </div>
+              )}
+            </section>
+          )}
         </div>
       </div>
     </div>

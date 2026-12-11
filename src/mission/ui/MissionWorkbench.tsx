@@ -113,14 +113,14 @@ function WorkbenchSkeleton() {
       <div className="bg-card rounded-2xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="h-4 w-44 animate-pulse rounded bg-white/[0.07] motion-reduce:animate-none" />
-            <div className="h-5 w-80 max-w-full animate-pulse rounded bg-white/[0.09] motion-reduce:animate-none" />
+            <div className="h-4 w-44 animate-pulse rounded bg-[#F4EAE9] motion-reduce:animate-none" />
+            <div className="h-5 w-80 max-w-full animate-pulse rounded bg-[#F4EAE9] motion-reduce:animate-none" />
           </div>
-          <div className="h-8 w-36 animate-pulse rounded-lg bg-white/[0.06] motion-reduce:animate-none" />
+          <div className="h-8 w-36 animate-pulse rounded-lg bg-[#F8F1F0] motion-reduce:animate-none" />
         </div>
         <div className="mt-4 space-y-2">
-          <div className="h-3.5 w-full animate-pulse rounded bg-white/[0.05] motion-reduce:animate-none" />
-          <div className="h-3.5 w-4/5 animate-pulse rounded bg-white/[0.05] motion-reduce:animate-none" />
+          <div className="h-3.5 w-full animate-pulse rounded bg-[#F8F1F0] motion-reduce:animate-none" />
+          <div className="h-3.5 w-4/5 animate-pulse rounded bg-[#F8F1F0] motion-reduce:animate-none" />
         </div>
       </div>
 
@@ -170,12 +170,12 @@ function CheckStepRow({
     );
 
   return (
-    <div className="overflow-hidden rounded-xl bg-white/[0.03] ring-1 ring-inset ring-white/[0.07]">
+    <div className="overflow-hidden rounded-xl bg-[#FBF6F5] ring-1 ring-inset ring-[#E8DEDD]">
       <button
         type="button"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex min-h-11 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="flex min-h-11 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F8F1F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <div className="flex min-w-0 items-center gap-2.5">
           {statusIcon}
@@ -197,7 +197,7 @@ function CheckStepRow({
               check.status === "failed" && "bg-destructive/15 text-destructive",
               check.status === "running" && "bg-brand-muted text-brand",
               check.status === "pending" &&
-                "bg-white/[0.06] text-muted-foreground",
+                "bg-[#F8F1F0] text-muted-foreground",
             )}
           >
             {check.status}
@@ -216,10 +216,10 @@ function CheckStepRow({
       </button>
 
       {isOpen ? (
-        <div className="border-t border-white/[0.06] p-3">
+        <div className="border-t border-[#E8DEDD] p-3">
           <pre
             data-glass="opaque"
-            className="max-h-56 overflow-auto rounded-lg bg-background/95 p-3 font-mono text-[11px] leading-relaxed text-foreground/90 ring-1 ring-inset ring-white/[0.08]"
+            className="whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg bg-background/95 p-3 font-mono text-[11px] leading-relaxed text-foreground/90 ring-1 ring-inset ring-[#E8DEDD]"
           >
             <code>{check.output || "No output captured."}</code>
           </pre>
@@ -529,12 +529,12 @@ export function MissionWorkbench({
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Top Bar & 3-Step Segmented HUD */}
-        <header className="mb-6 flex flex-col gap-4 border-b border-white/[0.08] pb-5 xl:flex-row xl:items-center xl:justify-between">
+        <header className="mb-6 flex flex-col gap-4 border-b border-[#E8DEDD] pb-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={onBack}
-              className="glass-control inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-foreground transition-[transform,background-color] duration-150 ease-out hover:bg-white/[0.1] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none"
+              className="glass-control inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl bg-[#F8F1F0] px-3.5 py-2 text-xs font-medium text-foreground transition-[transform,background-color] duration-150 ease-out hover:bg-[#EFE3E2] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               <span>{backLabel}</span>
@@ -564,7 +564,7 @@ export function MissionWorkbench({
           {/* 3-Step Segmented HUD */}
           <nav
             aria-label="Mission pipeline stages"
-            className="segmented-dock self-start overflow-x-auto xl:self-auto"
+            className="mission-stage-nav max-w-full self-start xl:self-auto"
           >
             {STAGE_META.map((stageItem, idx) => {
               const isUnlocked = idx <= highestUnlockedStageIndex;
@@ -581,6 +581,7 @@ export function MissionWorkbench({
                   key={stageItem.key}
                   type="button"
                   disabled={!session || !isUnlocked}
+                  aria-label={stageItem.hudLabel}
                   aria-current={isViewing ? "page" : undefined}
                   onClick={() => setViewedStage(stageItem.key)}
                   className={cn(
@@ -603,7 +604,7 @@ export function MissionWorkbench({
                       className={cn(
                         "size-2 shrink-0 rounded-full",
                         stageItem.key === "red" &&
-                          (isViewing ? "bg-rose-600" : "bg-destructive"),
+                          (isViewing ? "bg-[#C8233C]" : "bg-destructive"),
                         stageItem.key === "green" &&
                           (isViewing
                             ? "bg-emerald-700"
@@ -612,20 +613,24 @@ export function MissionWorkbench({
                               : "bg-muted-foreground/40"),
                         stageItem.key === "verified" &&
                           (isViewing
-                            ? "bg-sky-700"
+                            ? "bg-[#1D4ED8]"
                             : isUnlocked
                               ? "bg-status-done"
                               : "bg-muted-foreground/40"),
                       )}
                     />
                   )}
-                  <span className="hidden sm:inline">{stageItem.hudLabel}</span>
-                  <span className="sm:hidden">{stageItem.shortLabel}</span>
+                  <span className="hidden md:inline">{stageItem.hudLabel}</span>
+                  <span className="md:hidden">{stageItem.shortLabel}</span>
                 </button>
               );
             })}
           </nav>
         </header>
+        <p className="mb-5 rounded-xl border border-[#E8DEDD] bg-white px-4 py-3 text-sm text-foreground">
+          <strong>Simulation workspace.</strong> Tests, patches, and check results are examples.
+          To verify a contribution, apply the changes and run the commands in your repository.
+        </p>
 
         {/* Body */}
         {isInitializing && !session ? (
@@ -648,7 +653,7 @@ export function MissionWorkbench({
               <button
                 type="button"
                 onClick={onBack}
-                className="glass-control inline-flex min-h-10 items-center rounded-xl bg-white/[0.06] px-4 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="glass-control inline-flex min-h-10 items-center rounded-xl bg-[#F8F1F0] px-4 text-xs font-medium text-foreground transition-colors hover:bg-[#EFE3E2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 {backLabel}
               </button>
@@ -710,7 +715,7 @@ export function MissionWorkbench({
                       </p>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2 rounded-xl bg-amber-500/10 px-3 py-2 font-mono text-[11px] text-amber-300 ring-1 ring-inset ring-amber-400/25">
+                    <div className="flex shrink-0 items-center gap-2 rounded-xl bg-[#FEF3C7] px-3 py-2 font-mono text-[11px] text-[#B45309] ring-1 ring-inset ring-[#FDE68A]">
                       <Lock className="size-3.5 shrink-0" aria-hidden="true" />
                       <span>Test file locks before Green Loop</span>
                     </div>
@@ -730,9 +735,9 @@ export function MissionWorkbench({
                   <div className="space-y-4 lg:col-span-5">
                     <div
                       data-glass="opaque"
-                      className="overflow-hidden rounded-xl bg-background/95 ring-1 ring-inset ring-white/[0.1] shadow-[inset_0_1px_0_var(--glass-rim),0_10px_28px_-14px_var(--glass-shade)]"
+                      className="overflow-hidden rounded-xl bg-background/95 ring-1 ring-inset ring-[#E8DEDD] shadow-[inset_0_1px_0_var(--glass-rim),0_10px_28px_-14px_var(--glass-shade)]"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8DEDD] bg-[#FBF6F5] px-3.5 py-2.5">
                         <div className="flex items-center gap-2 font-mono text-xs font-medium text-foreground">
                           <Terminal
                             className="size-3.5 text-muted-foreground"
@@ -745,7 +750,7 @@ export function MissionWorkbench({
                           FAIL — Bug Reproduced
                         </span>
                       </div>
-                      <pre className="max-h-80 overflow-auto p-4 font-mono text-xs leading-relaxed text-rose-200/95">
+                      <pre className="whitespace-pre-wrap [overflow-wrap:anywhere] p-4 font-mono text-xs leading-relaxed text-[#C8233C]">
                         <code>{session.redTestOutput}</code>
                       </pre>
                     </div>
@@ -909,7 +914,7 @@ export function MissionWorkbench({
                       className={cn(
                         "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 font-mono text-xs font-medium ring-1 ring-inset",
                         session.gates.lockedTestUntouched
-                          ? "bg-emerald-500/12 text-emerald-300 ring-emerald-400/30"
+                          ? "bg-[#E8F8EE] text-[#15803D] ring-[#BCE8CC]"
                           : "bg-destructive/15 text-destructive ring-destructive/30",
                       )}
                     >
@@ -940,20 +945,20 @@ export function MissionWorkbench({
                             and verify it against the locked acceptance test.
                           </p>
                         </div>
-                        <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                        <span className="rounded-md bg-[#F8F1F0] px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
                           {draftPatch ? draftPatch.split("\n").length : 0} lines
                         </span>
                       </div>
 
                       {/* Inline Locked Red Test Invariant Notice */}
-                      <div className="flex items-start gap-2.5 rounded-xl bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200 ring-1 ring-inset ring-amber-400/25">
+                      <div className="flex items-start gap-2.5 rounded-xl bg-[#FEF3C7] px-3.5 py-2.5 text-xs text-[#B45309] ring-1 ring-inset ring-[#FDE68A]">
                         <Lock
-                          className="mt-0.5 size-3.5 shrink-0 text-amber-300"
+                          className="mt-0.5 size-3.5 shrink-0 text-[#B45309]"
                           aria-hidden="true"
                         />
                         <p className="leading-relaxed">
                           Locked Red Test (
-                          <code className="font-mono text-amber-100">
+                          <code className="font-mono text-[#B45309]">
                             {session.lockedTestFile}
                           </code>
                           ) is protected — edits to it will be rejected by the
@@ -964,9 +969,9 @@ export function MissionWorkbench({
                       {/* Opaque Monospace Code Frame */}
                       <div
                         data-glass="opaque"
-                        className="overflow-hidden rounded-xl bg-background/95 ring-1 ring-inset ring-white/[0.1] shadow-[inset_0_1px_0_var(--glass-rim),0_10px_28px_-14px_var(--glass-shade)]"
+                        className="overflow-hidden rounded-xl bg-background/95 ring-1 ring-inset ring-[#E8DEDD] shadow-[inset_0_1px_0_var(--glass-rim),0_10px_28px_-14px_var(--glass-shade)]"
                       >
-                        <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.03] px-3.5 py-2 font-mono text-[11px] text-muted-foreground">
+                        <div className="flex items-center justify-between gap-2 border-b border-[#E8DEDD] bg-[#FBF6F5] px-3.5 py-2 font-mono text-[11px] text-muted-foreground">
                           <span className="inline-flex items-center gap-1.5 text-foreground/90">
                             <FileCode2
                               className="size-3.5 text-brand"
@@ -1089,7 +1094,7 @@ export function MissionWorkbench({
                                       "CI Check Failed"}
                                   </span>
                                 </div>
-                                <pre className="max-h-40 overflow-auto p-3 font-mono text-[11px] leading-relaxed text-rose-200/95">
+                                <pre className="whitespace-pre-wrap [overflow-wrap:anywhere] p-3 font-mono text-[11px] leading-relaxed text-[#C8233C]">
                                   <code>{latestAttempt.stderrExcerpt}</code>
                                 </pre>
                               </div>
@@ -1114,7 +1119,7 @@ export function MissionWorkbench({
                                   aria-hidden="true"
                                 />
                                 <span>
-                                  Guided patch passed all local verification
+                                  Guided patch passed all simulated verification
                                   checks and the locked Red test.
                                 </span>
                               </div>
@@ -1144,21 +1149,21 @@ export function MissionWorkbench({
                             mechanical verification checks:
                           </p>
                           <ul className="space-y-2 font-mono text-xs text-foreground/85">
-                            <li className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-inset ring-white/[0.06]">
+                            <li className="flex items-center gap-2 rounded-lg bg-[#FBF6F5] px-3 py-2 ring-1 ring-inset ring-[#E8DEDD]">
                               <ShieldCheck
-                                className="size-3.5 shrink-0 text-emerald-300"
+                                className="size-3.5 shrink-0 text-[#15803D]"
                                 aria-hidden="true"
                               />
                               <span>Locked Red Test Integrity</span>
                             </li>
-                            <li className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-inset ring-white/[0.06]">
+                            <li className="flex items-center gap-2 rounded-lg bg-[#FBF6F5] px-3 py-2 ring-1 ring-inset ring-[#E8DEDD]">
                               <Terminal
                                 className="size-3.5 shrink-0 text-muted-foreground"
                                 aria-hidden="true"
                               />
                               <span>Formatter, Linter &amp; Typecheck</span>
                             </li>
-                            <li className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-3 py-2 ring-1 ring-inset ring-white/[0.06]">
+                            <li className="flex items-center gap-2 rounded-lg bg-[#FBF6F5] px-3 py-2 ring-1 ring-inset ring-[#E8DEDD]">
                               <CheckCircle2
                                 className="size-3.5 shrink-0 text-muted-foreground"
                                 aria-hidden="true"
@@ -1203,7 +1208,7 @@ export function MissionWorkbench({
                                 ? attempt.status === "passed"
                                   ? "bg-card ring-1 ring-inset ring-success/60 shadow-[inset_0_1px_0_rgba(52,211,153,0.22)]"
                                   : "bg-card ring-1 ring-inset ring-destructive/60 shadow-[inset_0_1px_0_rgba(244,63,94,0.22)]"
-                                : "glass-panel hover:bg-white/[0.06]",
+                                : "glass-panel hover:bg-[#F8F1F0]",
                             )}
                           >
                             {attempt.status === "passed" ? (
@@ -1297,7 +1302,7 @@ export function MissionWorkbench({
                               stderr excerpt
                             </span>
                           </div>
-                          <pre className="max-h-52 overflow-auto p-3.5 font-mono text-xs leading-relaxed text-rose-200/95">
+                          <pre className="whitespace-pre-wrap [overflow-wrap:anywhere] p-3.5 font-mono text-xs leading-relaxed text-[#C8233C]">
                             <code>{activeAttempt.stderrExcerpt}</code>
                           </pre>
                         </div>
@@ -1351,7 +1356,7 @@ export function MissionWorkbench({
                                 aria-hidden="true"
                               />
                               <span>
-                                All local checks and the locked Red test passed
+                                All simulated checks and the locked Red test passed
                                 cleanly.
                               </span>
                             </div>
@@ -1453,7 +1458,7 @@ export function MissionWorkbench({
                 <div className="space-y-6 lg:col-span-7">
                   {/* Mechanical Gate Checklist Card */}
                   <div className="bg-card rounded-2xl p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DEDD] pb-4">
                       <div>
                         <span className="font-mono text-[11px] font-medium tracking-wider text-status-done uppercase">
                           Stage 3 · Mechanical Verification Gate
@@ -1481,8 +1486,8 @@ export function MissionWorkbench({
                           className={cn(
                             "flex items-center justify-between gap-3 rounded-xl px-3.5 py-3 ring-1 ring-inset",
                             gate.passed
-                              ? "bg-emerald-500/[0.07] ring-emerald-400/25"
-                              : "bg-white/[0.03] ring-white/[0.08]",
+                              ? "bg-[#E8F8EE] ring-[#BCE8CC]"
+                              : "bg-[#FBF6F5] ring-[#E8DEDD]",
                           )}
                         >
                           <div className="flex min-w-0 items-center gap-2.5">
@@ -1518,7 +1523,7 @@ export function MissionWorkbench({
 
                   {/* Comprehension Check (AskCard style) */}
                   <div className="glass-panel rounded-2xl p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DEDD] pb-4">
                       <div>
                         <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
                           Human-in-the-Loop Comprehension Check
@@ -1553,10 +1558,10 @@ export function MissionWorkbench({
                         return (
                           <div
                             key={q.id}
-                            className="rounded-xl bg-white/[0.03] p-4 ring-1 ring-inset ring-white/[0.08]"
+                            className="rounded-xl bg-[#FBF6F5] p-4 ring-1 ring-inset ring-[#E8DEDD]"
                           >
                             <div className="flex items-start gap-2.5">
-                              <span className="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-md bg-white/[0.07] px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground tabular-nums">
+                              <span className="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-md bg-[#F4EAE9] px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground tabular-nums">
                                 Q{qIdx + 1}
                               </span>
                               <p className="text-sm font-medium leading-snug text-foreground">
@@ -1593,11 +1598,11 @@ export function MissionWorkbench({
                                     className={cn(
                                       "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.995] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60 motion-reduce:transition-none",
                                       isChosenCorrect &&
-                                        "bg-emerald-500/14 text-emerald-100 ring-1 ring-inset ring-emerald-400/50",
+                                        "bg-[#E8F8EE] text-[#15803D] ring-1 ring-inset ring-[#BCE8CC]",
                                       isChosenWrong &&
-                                        "bg-rose-500/14 text-rose-100 ring-1 ring-inset ring-rose-400/50",
+                                        "bg-[#FDECEF] text-[#C8233C] ring-1 ring-inset ring-[#C8233C]",
                                       !isChosen &&
-                                        "bg-white/[0.03] text-foreground/90 ring-1 ring-inset ring-white/[0.08] hover:bg-white/[0.07]",
+                                        "bg-[#FBF6F5] text-foreground/90 ring-1 ring-inset ring-[#E8DEDD] hover:bg-[#F4EAE9]",
                                     )}
                                   >
                                     <div className="flex items-center gap-3">
@@ -1605,11 +1610,11 @@ export function MissionWorkbench({
                                         className={cn(
                                           "inline-flex size-6 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-semibold",
                                           isChosenCorrect &&
-                                            "bg-emerald-400/25 text-emerald-200",
+                                            "bg-[#E8F8EE] text-[#15803D]",
                                           isChosenWrong &&
-                                            "bg-rose-400/25 text-rose-200",
+                                            "bg-[#F8C9D1] text-[#C8233C]",
                                           !isChosen &&
-                                            "bg-white/[0.07] text-muted-foreground",
+                                            "bg-[#F4EAE9] text-muted-foreground",
                                         )}
                                       >
                                         {OPTION_LETTERS[optIdx] ?? optIdx + 1}
@@ -1640,8 +1645,8 @@ export function MissionWorkbench({
                                 className={cn(
                                   "mt-3 rounded-lg px-3.5 py-2.5 text-xs leading-relaxed ring-1 ring-inset",
                                   isCorrect
-                                    ? "bg-emerald-500/10 text-emerald-200 ring-emerald-400/25"
-                                    : "bg-rose-500/10 text-rose-200 ring-rose-400/25",
+                                    ? "bg-[#E8F8EE] text-[#15803D] ring-[#BCE8CC]"
+                                    : "bg-[#FDECEF] text-[#C8233C] ring-[#F8C9D1]",
                                 )}
                               >
                                 <span className="font-mono font-semibold uppercase">
@@ -1666,9 +1671,9 @@ export function MissionWorkbench({
                         className={cn(
                           "flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-colors",
                           session.prStatus === "locked" &&
-                            "bg-amber-500/12 text-amber-300 ring-amber-400/30",
+                            "bg-[#FEF3C7] text-[#B45309] ring-[#FDE68A]",
                           session.prStatus === "unlocked" &&
-                            "bg-emerald-500/15 text-emerald-300 ring-emerald-400/35",
+                            "bg-[#E8F8EE] text-[#15803D] ring-[#BCE8CC]",
                           session.prStatus === "exported" &&
                             "bg-success/15 text-success ring-success/35",
                         )}
@@ -1693,8 +1698,8 @@ export function MissionWorkbench({
                           {session.prStatus === "locked"
                             ? "PR Export Locked"
                             : session.prStatus === "unlocked"
-                              ? "Padlock Open — Ready to Push"
-                              : "Draft PR Exported ✓"}
+                              ? "Ready to prepare comparison"
+                              : "Comparison prepared"}
                         </h3>
                         <p className="text-xs leading-relaxed text-muted-foreground">
                           {session.prStatus === "locked"
@@ -1702,18 +1707,18 @@ export function MissionWorkbench({
                               ? `Remaining to unlock: ${remainingGateLabels.join(", ")}.`
                               : "Pass all 6 verification gates to unlock PR creation."
                             : session.prStatus === "unlocked"
-                              ? "All local checks, diff hygiene, locked Red test integrity, and comprehension gates passed."
-                              : "Your verified Draft PR and receipt are live on GitHub."}
+                              ? "All simulation gates passed."
+                              : "Push your branch before opening the GitHub comparison."}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-5 border-t border-white/[0.07] pt-4">
+                    <div className="mt-5 border-t border-[#E8DEDD] pt-4">
                       {session.prStatus === "locked" ? (
                         <button
                           type="button"
                           disabled
-                          className="flex min-h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-white/[0.06] px-4 py-2.5 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-white/[0.1] opacity-70"
+                          className="flex min-h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#F8F1F0] px-4 py-2.5 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-[#E8DEDD] opacity-70"
                         >
                           <Lock className="size-3.5" aria-hidden="true" />
                           <span>Locked — Pass All Verification Gates</span>
@@ -1729,8 +1734,8 @@ export function MissionWorkbench({
                         >
                           <span>
                             {pendingAction === "export_pr"
-                              ? "Pushing Branch & Opening Draft PR…"
-                              : "Push & Open Draft PR"}
+                              ? "Preparing comparison…"
+                              : "Prepare GitHub comparison"}
                           </span>
                           <span className="moss-pill-well" aria-hidden="true">
                             {pendingAction === "export_pr" ? (
@@ -1742,16 +1747,16 @@ export function MissionWorkbench({
                         </button>
                       ) : (
                         <div className="space-y-3">
-                          <div className="flex items-center justify-between gap-2 rounded-xl bg-emerald-500/12 px-3.5 py-2.5 text-xs font-medium text-emerald-200 ring-1 ring-inset ring-emerald-400/30">
+                          <div className="flex items-center justify-between gap-2 rounded-xl bg-[#E8F8EE] px-3.5 py-2.5 text-xs font-medium text-[#15803D] ring-1 ring-inset ring-[#BCE8CC]">
                             <span className="inline-flex items-center gap-2">
                               <CheckCircle2
                                 className="size-4 shrink-0 text-success"
                                 aria-hidden="true"
                               />
-                              Draft PR Exported ✓
+                              Comparison prepared
                             </span>
                             {session.receipt.exportedAt ? (
-                              <span className="font-mono text-[10px] text-emerald-200/80 tabular-nums">
+                              <span className="font-mono text-[10px] text-[#15803D] tabular-nums">
                                 {new Date(
                                   session.receipt.exportedAt,
                                 ).toLocaleTimeString([], {
@@ -1770,7 +1775,7 @@ export function MissionWorkbench({
                               className="moss-pill w-full justify-between text-sm font-medium"
                             >
                               <span className="truncate">
-                                Open Draft PR on GitHub
+                                Open GitHub comparison
                               </span>
                               <span
                                 className="moss-pill-well"
@@ -1788,9 +1793,9 @@ export function MissionWorkbench({
                   {/* Verification Receipt Card (data-glass="opaque" monospace) */}
                   <div
                     data-glass="opaque"
-                    className="overflow-hidden rounded-2xl bg-background/95 ring-1 ring-inset ring-white/[0.1] shadow-[inset_0_1px_0_var(--glass-rim),0_12px_32px_-14px_var(--glass-shade)]"
+                    className="overflow-hidden rounded-2xl bg-background/95 ring-1 ring-inset ring-[#E8DEDD] shadow-[inset_0_1px_0_var(--glass-rim),0_12px_32px_-14px_var(--glass-shade)]"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.03] px-4 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8DEDD] bg-[#FBF6F5] px-4 py-3">
                       <span className="font-mono text-xs font-semibold text-foreground">
                         Verification Receipt
                       </span>
@@ -1799,7 +1804,7 @@ export function MissionWorkbench({
                         <div
                           role="group"
                           aria-label="Receipt view mode"
-                          className="inline-flex rounded-lg bg-white/[0.05] p-0.5 ring-1 ring-inset ring-white/[0.08]"
+                          className="inline-flex rounded-lg bg-[#F8F1F0] p-0.5 ring-1 ring-inset ring-[#E8DEDD]"
                         >
                           <button
                             type="button"
@@ -1808,7 +1813,7 @@ export function MissionWorkbench({
                             className={cn(
                               "rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                               receiptTab === "summary"
-                                ? "bg-[#ecece6] text-[#111315]"
+                                ? "bg-[#FCE9EC] text-[#B42137]"
                                 : "text-muted-foreground hover:text-foreground",
                             )}
                           >
@@ -1821,7 +1826,7 @@ export function MissionWorkbench({
                             className={cn(
                               "rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                               receiptTab === "markdown"
-                                ? "bg-[#ecece6] text-[#111315]"
+                                ? "bg-[#FCE9EC] text-[#B42137]"
                                 : "text-muted-foreground hover:text-foreground",
                             )}
                           >
@@ -1837,7 +1842,7 @@ export function MissionWorkbench({
                             )
                           }
                           aria-label="Copy PR Markdown"
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-[#F4EAE9] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                         >
                           {copiedPrMarkdown ? (
                             <>
@@ -1862,7 +1867,7 @@ export function MissionWorkbench({
                         <div className="space-y-2">
                           <div className="flex items-start gap-2">
                             <GitBranch
-                              className="mt-0.5 size-3.5 shrink-0 text-teal-300"
+                              className="mt-0.5 size-3.5 shrink-0 text-[#B42137]"
                               aria-hidden="true"
                             />
                             <div className="min-w-0">
@@ -1877,7 +1882,7 @@ export function MissionWorkbench({
 
                           <div className="flex items-start gap-2">
                             <GitCommitHorizontal
-                              className="mt-0.5 size-3.5 shrink-0 text-sky-300"
+                              className="mt-0.5 size-3.5 shrink-0 text-[#1D4ED8]"
                               aria-hidden="true"
                             />
                             <div className="min-w-0">
@@ -1892,7 +1897,7 @@ export function MissionWorkbench({
                         </div>
 
                         {/* Files Changed */}
-                        <div className="border-t border-white/[0.07] pt-3">
+                        <div className="border-t border-[#E8DEDD] pt-3">
                           <div className="mb-1.5 flex items-center justify-between text-[10px] text-muted-foreground uppercase">
                             <span>Files Changed</span>
                             <span className="tabular-nums">
@@ -1918,7 +1923,7 @@ export function MissionWorkbench({
                         </div>
 
                         {/* Commands Passed */}
-                        <div className="border-t border-white/[0.07] pt-3">
+                        <div className="border-t border-[#E8DEDD] pt-3">
                           <div className="mb-1.5 flex items-center justify-between text-[10px] text-muted-foreground uppercase">
                             <span>Commands Passed</span>
                             <span className="tabular-nums">
@@ -1929,7 +1934,7 @@ export function MissionWorkbench({
                             {session.receipt.commandsPassed.map((cmd) => (
                               <li
                                 key={cmd}
-                                className="flex items-start gap-1.5 text-[11px] text-emerald-300"
+                                className="flex items-start gap-1.5 text-[11px] text-[#15803D]"
                               >
                                 <Check
                                   className="mt-0.5 size-3 shrink-0"
@@ -1942,7 +1947,7 @@ export function MissionWorkbench({
                         </div>
                       </div>
                     ) : (
-                      <pre className="max-h-96 overflow-auto p-4 font-mono text-[11px] leading-relaxed text-foreground/90 whitespace-pre-wrap break-words">
+                      <pre className="whitespace-pre-wrap [overflow-wrap:anywhere] p-4 font-mono text-[11px] leading-relaxed text-foreground/90 whitespace-pre-wrap break-words">
                         <code>{session.receipt.prBodyMarkdown}</code>
                       </pre>
                     )}

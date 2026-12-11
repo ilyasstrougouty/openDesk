@@ -1,17 +1,48 @@
 import { readMissions, writeMissions } from "@/mission/repo/mission-store";
+import { listWorkbenchSessions } from "@/mission/repo/workbench-store";
 import { MissionSchema, type Mission } from "@/mission/types";
 
 export function listMissions(): Mission[] {
-  return readMissions();
+  const missions = readMissions();
+  for (const session of listWorkbenchSessions()) {
+    const index = missions.findIndex(
+      (mission) => mission.deskId === session.deskId && mission.issueNumber === session.issueNumber,
+    );
+    const existing = missions[index];
+    const checks = [
+      session.gates.linterPassed,
+      session.gates.existingTestsPassed,
+      session.gates.acceptanceTestPassed,
+      session.gates.diffHygienePassed,
+    ];
+    const mission: Mission = {
+      id: existing?.id ?? `mission-${session.deskId}-${session.issueNumber}`,
+      deskId: session.deskId,
+      repoFullName: session.repoFullName,
+      roleTitle: session.roleTitle,
+      issueNumber: session.issueNumber,
+      title: session.issueTitle,
+      difficulty: existing?.difficulty ?? "Medium",
+      blastRadiusFiles: existing?.blastRadiusFiles.length ? existing.blastRadiusFiles : session.receipt.filesChanged,
+      stage: session.stage,
+      checksPassed: checks.filter(Boolean).length,
+      checksTotal: checks.length,
+      status: session.prStatus === "exported" ? "completed" : "in_progress",
+      updatedAt: session.updatedAt,
+    };
+    if (index === -1) missions.push(mission);
+    else missions[index] = mission;
+  }
+  return missions.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
 }
 
 export function getActiveMission(): Mission | null {
-  const missions = readMissions();
+  const missions = listMissions();
   return missions.find((mission) => mission.status === "in_progress") ?? null;
 }
 
 export function listMissionsByDesk(deskId: string): Mission[] {
-  return readMissions().filter((mission) => mission.deskId === deskId);
+  return listMissions().filter((mission) => mission.deskId === deskId);
 }
 
 export function markMissionCompleted(
@@ -26,8 +57,7 @@ export function markMissionCompleted(
   const existingIndex = missions.findIndex(
     (mission) =>
       mission.issueNumber === issueNumber &&
-      (mission.deskId === deskId ||
-        mission.repoFullName.toLowerCase() === repoFullName.toLowerCase()),
+      mission.deskId === deskId,
   );
 
   if (existingIndex !== -1) {

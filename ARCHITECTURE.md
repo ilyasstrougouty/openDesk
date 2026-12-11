@@ -3,12 +3,11 @@
 High-level map of `opendesk`: tech stack, system domains, agent pipeline, dependency boundaries, and data flow.
 
 ## System Overview
-OpenDesk is a verified, agentic contribution harness for Open Source. A Next.js web UI (opening with a Three.js 3D Desk scene) connects to OpenDesk's TypeScript backend, which orchestrates **headless Codex** (`@openai/codex-sdk` / `@openai/codex` CLI) inside isolated repository sandboxes. OpenDesk ingests a repo's `CONTRIBUTING.md`, CI workflows, and open issues, discovers dynamic roles, runs a Red → Green → Verified feedback loop against the repo's real linters and test suites, and unlocks PR creation on GitHub only after all local verification gates pass.
+OpenDesk is a verified, agentic contribution harness for Open Source. A Next.js web UI (opening with an interactive 2D editorial hero and inline GitHub repo scanner) connects to OpenDesk's TypeScript backend, which orchestrates **headless Codex** (`@openai/codex-sdk` / `@openai/codex` CLI) inside isolated repository sandboxes. OpenDesk ingests a repo's `CONTRIBUTING.md`, CI workflows, and open issues, discovers dynamic roles, runs a Red → Green → Verified feedback loop against the repo's real linters and test suites, and unlocks PR creation on GitHub only after all local verification gates pass.
 
-## Tech Stack (v1)
+## Tech Stack (v1/v2)
 - **Web Framework:** Next.js (App Router) + React + TypeScript
-- **UI & Design System:** Tailwind CSS v4 + `shadcn/ui` + **Solid Glass** (`deeplethe/solid-glass`) + Geist / Geist Mono
-- **3D Entry Scene (Screen 0):** Three.js via `@react-three/fiber` + `@react-three/drei`
+- **UI & Design System:** Tailwind CSS v4 + **Editorial Ink & Crimson Studio** daylight design system + Geist / Geist Mono
 - **Agent Engine:** `@openai/codex-sdk` (spawning headless `@openai/codex` threads)
 - **GitHub Integration:** Octokit (`@octokit/rest`) / GitHub API
 - **Persistence (v1):** Local SQLite (or typed JSON store) for Desks, Missions, and Activity Heatmap
@@ -16,7 +15,7 @@ OpenDesk is a verified, agentic contribution harness for Open Source. A Next.js 
 
 ## High-Level Data Flow
 ```text
-OpenDesk UI (Next.js + Three.js Screen 0)
+OpenDesk UI (Next.js — Editorial Ink & Crimson Studio)
       │  REST / streaming events (live logs, pipeline state)
       ▼
 OpenDesk Backend (Next.js Route Handlers + Domain Services)
@@ -54,7 +53,7 @@ types → config → repo → service → runtime → ui
 | `repo/` | `types/`, `config/` | Persistence, external storage, database/file I/O |
 | `service/` | `types/`, `config/`, `repo/` | Pure business logic and domain rules |
 | `runtime/` | `types/`, `config/`, `repo/`, `service/` | Process wiring, API handlers, background workers, Codex/sandbox runners |
-| `ui/` | `types/`, `config/`, `service/`, `runtime/` | React views, Three.js canvas components, user interaction |
+| `ui/` | `types/`, `config/`, `service/`, `runtime/` | React views, interactive workspace components, user interaction |
 
 ### Cross-Domain Rules
 - Domains communicate only through explicit public interfaces (never deep-import another domain's `repo/` or internal files).

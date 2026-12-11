@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getProfile } from "@/profile/service/profile-service";
 import {
   enrollDesk,
@@ -16,7 +16,11 @@ describe("profile service", () => {
     const second = getProfile();
     expect(first.heatmap).toHaveLength(112);
     expect(first).toEqual(second);
-    expect(first.verifiedPrCount).toBeGreaterThan(0);
+    expect(first.verifiedPrCount).toBe(0);
+    expect(first.streakDays).toBe(0);
+    expect(first.handle).toBe("");
+    expect(first.heatmap.every((day) => day.count === 0 && day.level === 0)).toBe(true);
+    expect(first.heatmap.at(-1)?.date).toBe(new Date().toISOString().slice(0, 10));
   });
 });
 
@@ -44,11 +48,13 @@ describe("desk service", () => {
     expect(() => parseGitHubRepoInput("https://gitlab.com/foo/bar")).toThrow();
   });
 
-  it("returns curated repositories immediately when scanned", async () => {
+  it("returns a curated profile when a known repository is offline", async () => {
     const curated = getCuratedRepos();
     expect(curated.length).toBeGreaterThanOrEqual(4);
 
-    const scanned = await scanRepository("https://github.com/openai/codex");
+    const offline = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+    const scanned = await scanRepository("https://github.com/openai/codex").finally(() => offline.mockRestore());
+    expect(scanned.scanSource).toBe("curated");
     expect(scanned.fullName).toBe("openai/codex");
     expect(scanned.roles.length).toBeGreaterThan(0);
   });
@@ -89,13 +95,8 @@ describe("desk service", () => {
 });
 
 describe("mission service", () => {
-  it("provides an active in-progress mission and completed history", () => {
-    const active = getActiveMission();
-    expect(active).toBeDefined();
-    expect(active?.status).toBe("in_progress");
-    expect(active?.stage).toBe("green");
-
-    const all = listMissions();
-    expect(all.some((m) => m.status === "completed")).toBe(true);
+  it("starts without missions until a contributor begins work", () => {
+    expect(getActiveMission()).toBeNull();
+    expect(listMissions()).toEqual([]);
   });
 });

@@ -154,12 +154,12 @@ export function DiffViewer({
     <div
       data-glass="opaque"
       className={cn(
-        "overflow-hidden rounded-xl bg-background/95 ring-1 ring-inset ring-white/[0.1] shadow-[inset_0_1px_0_var(--glass-rim),0_10px_28px_-14px_var(--glass-shade)]",
+        "overflow-hidden rounded-xl bg-background/95 ring-1 ring-inset ring-[#E8DEDD] shadow-[inset_0_1px_0_var(--glass-rim),0_10px_28px_-14px_var(--glass-shade)]",
         className,
       )}
     >
       {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8DEDD] bg-[#FBF6F5] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <FileCode2
             className="size-3.5 shrink-0 text-muted-foreground"
@@ -172,7 +172,7 @@ export function DiffViewer({
             {fileName}
           </code>
           {locked ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-amber-300 uppercase ring-1 ring-inset ring-amber-400/30">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#FEF3C7] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#B45309] uppercase ring-1 ring-inset ring-[#FDE68A]">
               <Lock className="size-2.5" aria-hidden="true" />
               LOCKED RED TEST
             </span>
@@ -184,15 +184,15 @@ export function DiffViewer({
             className="flex items-center gap-1.5 font-mono text-[11px] font-medium tabular-nums"
             aria-label={`${additions} additions, ${deletions} deletions`}
           >
-            <span className="text-emerald-300">+{additions}</span>
-            <span className="text-rose-300">-{deletions}</span>
+            <span className="text-[#15803D]">+{additions}</span>
+            <span className="text-[#C8233C]">-{deletions}</span>
           </div>
 
           <button
             type="button"
             onClick={() => void handleCopy()}
             aria-label={`Copy diff for ${fileName}`}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-[#F4EAE9] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             {copied ? (
               <>
@@ -210,7 +210,7 @@ export function DiffViewer({
       </div>
 
       {/* Unified diff lines */}
-      <div className="overflow-x-auto">
+      <div className="min-w-0">
         {lines.length === 0 ? (
           <div className="px-4 py-6 text-center font-mono text-xs text-muted-foreground">
             No diff lines available.
@@ -219,17 +219,17 @@ export function DiffViewer({
           <div
             role="region"
             aria-label={`Unified diff for ${fileName}`}
-            className="min-w-max py-1.5 font-mono text-xs leading-relaxed"
+            className="py-1.5 font-mono text-xs leading-relaxed"
           >
             {lines.map((line) => (
               <div
                 key={line.index}
                 className={cn(
                   "flex items-stretch px-2",
-                  line.kind === "add" && "bg-emerald-500/10 text-emerald-300",
-                  line.kind === "remove" && "bg-rose-500/10 text-rose-300",
+                  line.kind === "add" && "bg-[#E8F8EE] text-[#15803D]",
+                  line.kind === "remove" && "bg-[#FDECEF] text-[#C8233C]",
                   line.kind === "hunk" &&
-                    "bg-cyan-500/[0.07] text-cyan-300/80 border-y border-white/[0.05]",
+                    "bg-[#F3EEF8] text-[#5B21B6] border-y border-[#E8DEDD]",
                   line.kind === "meta" && "text-muted-foreground/75",
                   line.kind === "context" && "text-foreground/80",
                 )}
@@ -242,11 +242,11 @@ export function DiffViewer({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="w-9 shrink-0 select-none border-r border-white/[0.06] pr-2.5 text-right text-[11px] text-muted-foreground/45 tabular-nums"
+                  className="w-9 shrink-0 select-none border-r border-[#E8DEDD] pr-2.5 text-right text-[11px] text-muted-foreground/45 tabular-nums"
                 >
                   {line.newLine ?? ""}
                 </span>
-                <span className="whitespace-pre pl-3 pr-4">{line.text}</span>
+                <span className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] pl-3 pr-4">{line.text}</span>
               </div>
             ))}
           </div>

@@ -9,13 +9,14 @@ export const DiscoveredRoleSchema = z.object({
   slug: z.string(),
   accent: RoleAccentSchema,
   territoryPaths: z.array(z.string()),
-  issueCount: z.number().int().min(0),
+  issueCount: z.number().int().min(0).optional(),
   summary: z.string(),
 });
 
 export type DiscoveredRole = z.infer<typeof DiscoveredRoleSchema>;
 
 export const CuratedRepoSchema = z.object({
+  scanSource: z.enum(["curated", "github"]).optional(),
   id: z.string(),
   owner: z.string(),
   name: z.string(),

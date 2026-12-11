@@ -38,7 +38,7 @@ const CURATED_REPOS: readonly CuratedRepo[] = [
         territoryPaths: ["src/app/", "src/profile/ui/", "src/desk/ui/"],
         issueCount: 5,
         summary:
-          "Craft high-clarity Solid Glass surfaces, 3D desk entry interactions, and zero-CLS dashboard views.",
+          "Build the repository scanner, accessible studio controls, and stable dashboard layouts.",
       },
       {
         id: "opendesk-qa",
@@ -153,6 +153,66 @@ const CURATED_REPOS: readonly CuratedRepo[] = [
     ],
   },
   {
+    id: "repo-supabase",
+    owner: "supabase",
+    name: "supabase",
+    fullName: "supabase/supabase",
+    url: "https://github.com/supabase/supabase",
+    description: "A Postgres development platform with an open-source dashboard.",
+    language: "TypeScript",
+    stars: "",
+    orientationSummary: "Explore the Studio interface in apps/studio and the developer guides in apps/docs.",
+    houseRules: ["Review the contribution guide and run the checks for the app you changed."],
+    roles: [
+      {
+        id: "supabase-studio",
+        title: "Studio Frontend",
+        slug: "studio-frontend",
+        accent: "sky",
+        territoryPaths: ["apps/studio/", "packages/ui/"],
+        summary: "Improve the dashboard that developers use to manage their projects.",
+      },
+      {
+        id: "supabase-docs",
+        title: "Documentation",
+        slug: "documentation",
+        accent: "emerald",
+        territoryPaths: ["apps/docs/"],
+        summary: "Help developers follow setup guides and use the platform APIs.",
+      },
+    ],
+  },
+  {
+    id: "repo-tailwindcss",
+    owner: "tailwindlabs",
+    name: "tailwindcss",
+    fullName: "tailwindlabs/tailwindcss",
+    url: "https://github.com/tailwindlabs/tailwindcss",
+    description: "A utility-first CSS framework with a compiler and build-tool integrations.",
+    language: "TypeScript",
+    stars: "",
+    orientationSummary: "The framework lives in packages/tailwindcss. Separate packages connect it to build tools.",
+    houseRules: ["Include a focused regression test when changing the generated CSS."],
+    roles: [
+      {
+        id: "tailwind-compiler",
+        title: "Compiler Engineer",
+        slug: "compiler-engineer",
+        accent: "teal",
+        territoryPaths: ["packages/tailwindcss/src/"],
+        summary: "Work on utility generation, theme resolution, and CSS output.",
+      },
+      {
+        id: "tailwind-integrations",
+        title: "Build Integrations",
+        slug: "build-integrations",
+        accent: "amber",
+        territoryPaths: ["packages/@tailwindcss-vite/", "packages/@tailwindcss-postcss/"],
+        summary: "Improve how Tailwind runs in Vite and PostCSS projects.",
+      },
+    ],
+  },
+  {
     id: "repo-transformers",
     owner: "huggingface",
     name: "transformers",
@@ -204,51 +264,6 @@ const CURATED_REPOS: readonly CuratedRepo[] = [
   },
 ];
 
-const INITIAL_DESKS: readonly Desk[] = [
-  {
-    id: "desk-opendesk-ai-engineer",
-    repoFullName: "ilyasstrougouty/openDesk",
-    repoUrl: "https://github.com/ilyasstrougouty/openDesk",
-    roleTitle: "AI Engineer",
-    roleSlug: "ai-engineer",
-    accent: "teal",
-    status: "active",
-    verifiedPrCount: 4,
-    completedMissions: 2,
-    totalMissions: 5,
-    orientationSummary:
-      "Strict unidirectional domain layering (types -> config -> repo -> service -> runtime -> ui) enforced by scripts/arch-lint.ts. Every PR must pass npm run verify.",
-    territoryPaths: ["src/harness/", "src/mission/", "scripts/"],
-    houseRules: [
-      "Run `npm run verify` (typecheck, eslint, arch-lint, vitest) before opening a PR.",
-      "Never import upward across domain layers or cross-import another domain's repo/.",
-      "Write a failing Red acceptance test before modifying implementation code.",
-    ],
-    enrolledAt: "2026-03-18T14:20:00.000Z",
-  },
-  {
-    id: "desk-transformers-data-scientist",
-    repoFullName: "huggingface/transformers",
-    repoUrl: "https://github.com/huggingface/transformers",
-    roleTitle: "Data Scientist",
-    roleSlug: "data-scientist",
-    accent: "amber",
-    status: "ready",
-    verifiedPrCount: 2,
-    completedMissions: 1,
-    totalMissions: 4,
-    orientationSummary:
-      "Each model lives in a self-contained directory under `src/transformers/models/<arch>/`. Shared tokenization, pipelines, and Trainer loops live under `src/transformers/`.",
-    territoryPaths: ["src/transformers/models/", "src/transformers/trainer.py", "tests/models/"],
-    houseRules: [
-      "Run `make style` and `make quality` (ruff format + lint) before opening a PR.",
-      "Run `pytest tests/models/<arch>/` and verify slow-test markers are respected.",
-      "Keep model files modular and avoid introducing cross-model private imports.",
-    ],
-    enrolledAt: "2026-03-29T09:45:00.000Z",
-  },
-];
-
 const DESKS_FILE = "desks.json";
 
 function cloneDesk(desk: Desk): Desk {
@@ -264,7 +279,7 @@ function loadDesks(): Desk[] {
   if (Array.isArray(stored)) {
     return stored.map(cloneDesk);
   }
-  return INITIAL_DESKS.map(cloneDesk);
+  return [];
 }
 
 export function readCuratedRepos(): CuratedRepo[] {
@@ -323,7 +338,7 @@ export function upsertDesk(input: EnrollDeskInput): Desk {
     status: desks.length === 0 ? "active" : "ready",
     verifiedPrCount: 0,
     completedMissions: 0,
-    totalMissions: 3,
+    totalMissions: 0,
     orientationSummary: input.orientationSummary,
     territoryPaths: [...input.territoryPaths],
     houseRules: [...input.houseRules],

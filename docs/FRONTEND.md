@@ -1,34 +1,31 @@
 # Frontend Guidelines
 
-Conventions for UI code under `src/<domain>/ui/`—governed by **Interactivity & Clarity** (see `docs/DESIGN.md` for the `.agents/skills/` routing table).
+Conventions for UI code under `src/<domain>/ui/`—governed by **Interactivity & Clarity** in our unified **Editorial Ink & Crimson Studio** daylight theme (see `docs/DESIGN.md`).
 
-## Stack & Material Layer
-- **Framework & Styling:** Next.js (App Router) + React + TypeScript + Tailwind CSS v4 + `shadcn/ui`.
-- **Surface Theme:** **Solid Glass** (`deeplethe/solid-glass` — `.agents/skills/solid-glass/SKILL.md`), with Geist & Geist Mono typography (`tabular-nums` for dynamic figures).
-- **3D Entry Scene (Screen 0):** Three.js via `@react-three/fiber` and `@react-three/drei`.
+## Stack & Visual System
+- **Framework & Styling:** Next.js (App Router) + React + TypeScript + Tailwind CSS v4.
+- **Theme:** Unified daylight **Editorial Ink & Crimson Studio** (`#FDF9F8` porcelain canvas, `#FFFFFF` cards, `1.5px solid #19181B` structural ink borders, `#F8BDC7` offset blush plates, `#D22D44` crimson primary accent, `#15803D` mint-emerald verified states) with Geist & Geist Mono (`tabular-nums`).
+- **No 3D / WebGL Overhead:** Screen 0 is a fast, 0ms-load 2D interactive editorial hero (`LandingHero.tsx`) with an inline GitHub repo scanner input and live product window preview.
 
 ## Interactivity & Clarity Rules
-1. **Clarity on Reading & Code Surfaces:**
-   - Use Solid Glass panes (`glass-panel`, `bg-card`, `bg-popover`) and agent primitives (`DiffView`, `StepGroup`, `TurnStatus`, `StatusGlyph`, `AskCard`) for workspace screens.
-   - Mark dense code/diff/terminal containers `data-glass="opaque"` when needed to guarantee contrast; never place refractive liquid-glass shaders behind code or long prose.
+1. **Daylight Readability Everywhere:**
+   - Never leave hardcoded dark-mode classes (`bg-black`, `text-white` on light surfaces, unreadable pale-on-white pastels) on cards, badges, code blocks, or diffs.
+   - Code blocks and unified diffs (`DiffViewer`) use crisp daylight high-contrast styling (`#FFFFFF` / `#FAF6F5` surfaces, `#E8F8EE` + `#14532D` additions, `#FDECEF` + `#9F1239` deletions).
 2. **Tactile, Interruptible Interactivity (`emil-design-eng` + `interrupt-ui`):**
-   - Every transition and interaction (including the Screen 0 monitor zoom, dialogs, menus, and tab/stage switches) must be **interruptible mid-animation**—never block clicks or keyboard input while an animation settles.
-   - Keep animations inside the 60fps frame budget (`animation-performance`): animate composite properties (`transform`, `opacity`) and reserve continuous shader/canvas work for active pointer/transition states.
-   - Avoid unnecessary motion on high-frequency keyboard actions (`remove-animations`).
+   - Every transition (drawers, tabs, pipeline stage switches, landing-to-studio navigation) must be **interruptible mid-animation**—never block clicks or keyboard input.
+   - Animate composite properties (`transform`, `opacity`) only; never use `transition-all`.
 3. **Zero Layout Shift (`fix-layout-shift`):**
-   - Reserve stable dimensions for async repo scans, heatmap grids, and streaming CI logs so buttons never jump under the user's pointer.
-4. **3D `<Canvas>` Lifecycle:**
-   - Unmount or pause the Screen 0 Three.js `<Canvas>` immediately after the ~700ms camera dolly into the monitor completes so active coding uses zero background GPU. Re-mount only on "Step Back to Desk".
-   - Honor `prefers-reduced-motion` (instant crossfade, static rim highlights) and `prefers-reduced-transparency` (opaque panes).
-5. **Anti-Slop & Worst-Case Stress Testing:**
+   - Reserve stable heights for async repo scans, heatmap inspection bars, and streaming CI checks so buttons never shift under the pointer.
+4. **Anti-Slop & Worst-Case Stress Testing:**
    - Apply `no-ai-design-slop` and `impeccable` passively while authoring UI.
-   - Before marking UI milestones complete, stress-test screens with worst-case data (`break-ui`: long repo names, 0 roles, 50+ CI lines, missing fields) and audit motion (`review-animations`).
+   - Stress-test long repo names, empty states, and multi-line diffs (`break-ui`).
 
 ## Layering & Boundaries
 - Keep UI components focused on presentation and interaction; delegate business logic to `service/` and wiring to `runtime/`.
-- Validate external inputs and API responses at boundaries (`zod` schemas in `types/`) before passing data into UI state.
+- Validate external inputs and API responses at boundaries (`zod` schemas in `types/`).
 
 ## Verification
 - **Typecheck & Lint:** `npm run typecheck` and `npm run lint`
-- **Unit / Component Tests:** `npm test` (Vitest)
+- **Architecture & Docs:** `npm run arch-lint` and `npm run doc-garden`
+- **Unit / API Tests:** `npm test` (Vitest)
 - **Full Harness Gate:** `npm run verify`

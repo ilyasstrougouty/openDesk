@@ -1,4 +1,3 @@
-import { detectHarnessRuntime } from "@/harness/runtime/codex-runner";
 import {
   buildFinalPrReceipt,
   buildGreenAttempt1,
@@ -22,7 +21,6 @@ import {
   type StartWorkbenchInput,
   type WorkbenchActionInput,
 } from "@/mission/types";
-import { recordVerifiedPrActivity } from "@/profile/service/profile-service";
 
 export class WorkbenchServiceError extends Error {
   readonly statusCode: 400 | 404 | 409;
@@ -59,8 +57,7 @@ export function startOrGetWorkbenchSession(
     return existing;
   }
 
-  const runtime = detectHarnessRuntime();
-  const created = buildInitialRedSession(parsed, runtime.mode);
+  const created = buildInitialRedSession(parsed);
   saveSessionTestCommand(created.id, parsed.suggestedTestCommand);
   return saveSession(created);
 }
@@ -284,16 +281,6 @@ export function applyWorkbenchAction(
       };
       const saved = saveSession(updated);
 
-      const checksCount = receipt.commandsPassed.length;
-      recordVerifiedPrActivity({
-        roleTitle: session.roleTitle,
-        issueNumber: session.issueNumber,
-        issueTitle: session.issueTitle,
-        checksSummary:
-          checksCount > 0
-            ? `${checksCount}/${checksCount} checks passed · verified via OpenDesk`
-            : "All verification gates passed",
-      });
       markMissionCompleted(
         session.deskId,
         session.issueNumber,

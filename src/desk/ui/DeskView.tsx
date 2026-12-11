@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import type { Desk, RoleAccent } from "@/desk/types";
 import {
-  DeskReconSchema,
+  DeskReconResponseSchema,
   type DeskRecon,
   type ScopedIssueCard,
 } from "@/harness/types";
@@ -34,10 +34,10 @@ export interface DeskViewProps {
 }
 
 const ACCENT_DOT_CLASSES: Record<RoleAccent, string> = {
-  teal: "bg-teal-400",
-  amber: "bg-amber-400",
-  emerald: "bg-emerald-400",
-  sky: "bg-sky-400",
+  teal: "bg-[#D22D44]",
+  amber: "bg-[#D97706]",
+  emerald: "bg-[#16A34A]",
+  sky: "bg-[#2563EB]",
 };
 
 function DifficultyBadge({
@@ -84,7 +84,7 @@ function ScoutSourceBadge({ source }: { source: DeskRecon["source"] }) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md bg-white/[0.06] px-2.5 py-1 font-mono text-[11px] font-medium text-muted-foreground ring-1 ring-inset ring-white/[0.1]">
+    <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F8F1F0] px-2.5 py-1 font-mono text-[11px] font-medium text-muted-foreground ring-1 ring-inset ring-[#E8DEDD]">
       <BookOpen className="size-3" aria-hidden="true" />
       Curated Recon
     </span>
@@ -101,18 +101,18 @@ function DeskViewSkeleton() {
       {/* Orientation skeleton */}
       <div className="bg-card rounded-2xl p-6">
         <div className="flex items-center justify-between gap-4">
-          <div className="h-5 w-64 animate-pulse rounded-md bg-white/[0.08] motion-reduce:animate-none" />
-          <div className="h-7 w-24 animate-pulse rounded-md bg-white/[0.06] motion-reduce:animate-none" />
+          <div className="h-5 w-64 animate-pulse rounded-md bg-[#F4EAE9] motion-reduce:animate-none" />
+          <div className="h-7 w-24 animate-pulse rounded-md bg-[#F8F1F0] motion-reduce:animate-none" />
         </div>
         <div className="mt-4 space-y-2">
-          <div className="h-4 w-full animate-pulse rounded bg-white/[0.06] motion-reduce:animate-none" />
-          <div className="h-4 w-5/6 animate-pulse rounded bg-white/[0.05] motion-reduce:animate-none" />
+          <div className="h-4 w-full animate-pulse rounded bg-[#F8F1F0] motion-reduce:animate-none" />
+          <div className="h-4 w-5/6 animate-pulse rounded bg-[#F8F1F0] motion-reduce:animate-none" />
         </div>
         <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-28 animate-pulse rounded-xl bg-white/[0.04] ring-1 ring-inset ring-white/[0.06] motion-reduce:animate-none"
+              className="h-28 animate-pulse rounded-xl bg-[#F8F1F0] ring-1 ring-inset ring-[#E8DEDD] motion-reduce:animate-none"
             />
           ))}
         </div>
@@ -183,19 +183,20 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
           throw new Error(message);
         }
 
-        const parsed = DeskReconSchema.safeParse(raw);
+        const parsed = DeskReconResponseSchema.safeParse(raw);
         if (!parsed.success) {
           throw new Error(
             "Recon response did not match the expected DeskRecon schema.",
           );
         }
 
-        setRecon(parsed.data);
+        const { recon } = parsed.data;
+        setRecon(recon);
         setSelectedIssueId((prev) => {
-          if (prev && parsed.data.issues.some((i) => i.id === prev)) {
+          if (prev && recon.issues.some((i) => i.id === prev)) {
             return prev;
           }
-          return parsed.data.issues[0]?.id ?? null;
+          return recon.issues[0]?.id ?? null;
         });
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {
@@ -274,14 +275,14 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-6 pb-[clamp(4rem,12svh,8rem)] sm:px-6 lg:px-8">
         {/* Top Header */}
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E8DEDD] pb-5">
           <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={onBack}
-              className="glass-control inline-flex min-h-10 items-center gap-2 rounded-xl bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-foreground transition-[transform,background-color] duration-150 ease-out hover:bg-white/[0.1] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none"
+              className="glass-control inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#F8F1F0] px-3.5 py-2 text-xs font-medium text-foreground transition-[transform,background-color] duration-150 ease-out hover:bg-[#EFE3E2] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               <span>Back to Dashboard</span>
@@ -322,7 +323,7 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
               type="button"
               disabled={isLoading || isRescanning}
               onClick={() => void fetchRecon(recon ? "rescan" : "initial")}
-              className="glass-control inline-flex min-h-10 items-center gap-2 rounded-xl bg-white/[0.06] px-3.5 py-2 text-xs font-medium text-foreground transition-[transform,background-color,opacity] duration-150 ease-out hover:bg-white/[0.11] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50 motion-reduce:transition-none"
+              className="glass-control inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#F8F1F0] px-3.5 py-2 text-xs font-medium text-foreground transition-[transform,background-color,opacity] duration-150 ease-out hover:bg-[#EFE3E2] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50 motion-reduce:transition-none"
             >
               <RefreshCw
                 className={cn(
@@ -335,6 +336,14 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
             </button>
           </div>
         </header>
+        <details className="ink-card mb-6 p-4">
+          <summary className="cursor-pointer font-semibold">Start a new feature</summary>
+          <p className="mt-3 text-sm text-muted-foreground">Draft a proposal for the maintainers or open the repository in the browser editor to implement your idea.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a className="crimson-btn" href={`${desk.repoUrl}/issues/new?body=${encodeURIComponent("## Feature proposal\n\n## Expected behavior\n\n## Acceptance criteria\n")}`} target="_blank" rel="noreferrer">Draft feature proposal on GitHub</a>
+            <a className="ink-btn" href={`https://github.dev/${desk.repoFullName}`} target="_blank" rel="noreferrer">Open repository editor</a>
+          </div>
+        </details>
 
         {/* Main Body */}
         {isLoading && !recon ? (
@@ -357,7 +366,7 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
               <button
                 type="button"
                 onClick={onBack}
-                className="glass-control inline-flex min-h-10 items-center rounded-xl bg-white/[0.06] px-4 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="glass-control inline-flex min-h-10 items-center rounded-xl bg-[#F8F1F0] px-4 text-xs font-medium text-foreground transition-colors hover:bg-[#EFE3E2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 Back to Dashboard
               </button>
@@ -400,10 +409,10 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                 aria-expanded={isOrientationOpen}
                 aria-controls="desk-orientation-panel"
                 onClick={() => setIsOrientationOpen((prev) => !prev)}
-                className="flex w-full items-center justify-between gap-4 rounded-2xl px-6 py-4 text-left transition-colors hover:bg-white/[0.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="flex w-full items-center justify-between gap-4 rounded-2xl px-6 py-4 text-left transition-colors hover:bg-[#FBF6F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-teal-300">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#F8F1F0] text-[#B42137]">
                     <FolderGit2 className="size-4" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
@@ -419,7 +428,7 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
 
                 <div className="flex shrink-0 items-center gap-2.5">
                   {activeIssueForSpotlight ? (
-                    <span className="hidden rounded-md bg-teal-400/12 px-2 py-0.5 font-mono text-[11px] text-teal-200 ring-1 ring-inset ring-teal-400/25 sm:inline-flex tabular-nums">
+                    <span className="hidden rounded-md bg-[#FCE9EC] px-2 py-0.5 font-mono text-[11px] text-[#B42137] ring-1 ring-inset ring-[#F7C7CF] sm:inline-flex tabular-nums">
                       Spotlight: #{activeIssueForSpotlight.issueNumber}
                     </span>
                   ) : null}
@@ -436,7 +445,7 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
               {isOrientationOpen ? (
                 <div
                   id="desk-orientation-panel"
-                  className="space-y-5 border-t border-white/[0.07] px-6 py-5"
+                  className="space-y-5 border-t border-[#E8DEDD] px-6 py-5"
                 >
                   {/* Plain-English Orientation Summary */}
                   <p className="max-w-4xl text-sm leading-relaxed text-foreground/90">
@@ -451,7 +460,7 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
 
                   {/* House Rules Checklist */}
                   {houseRules.length > 0 ? (
-                    <div className="rounded-xl bg-white/[0.03] p-4 ring-1 ring-inset ring-white/[0.06]">
+                    <div className="rounded-xl bg-[#FBF6F5] p-4 ring-1 ring-inset ring-[#E8DEDD]">
                       <div className="mb-2.5 flex items-center gap-2">
                         <ShieldCheck
                           className="size-3.5 text-success"
@@ -483,7 +492,7 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
 
             {/* Role-Filtered Issue Grid + Section Deep-Dive (12-col split) */}
             <section
-              aria-label="Role-filtered issues and section deep-dive"
+              aria-label="Repository issues and suggested scope"
               className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12"
             >
               {/* Left 7 Cols: Role-Filtered Issue List */}
@@ -491,21 +500,21 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                 <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                   <div className="flex items-center gap-2">
                     <h2 className="text-base font-semibold tracking-tight text-foreground">
-                      Scoped Issues for {desk.roleTitle}
+                      Repository issues
                     </h2>
-                    <span className="rounded-md bg-white/[0.07] px-2 py-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+                    <span className="rounded-md bg-[#F4EAE9] px-2 py-0.5 font-mono text-xs text-muted-foreground tabular-nums">
                       {recon.issues.length}
                     </span>
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    Hover or select an issue to spotlight its folders above
+                    Role matches appear first
                   </span>
                 </div>
 
                 {recon.issues.length === 0 ? (
                   <div className="glass-panel rounded-2xl p-8 text-center">
                     <p className="text-sm font-medium text-foreground">
-                      No scoped issues matched this role yet.
+                      No repository issues available.
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Try clicking Re-scan to refresh live GitHub issues for{" "}
@@ -542,8 +551,8 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                           className={cn(
                             "w-full rounded-2xl p-5 text-left transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.995] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none",
                             isSelected
-                              ? "bg-card ring-1 ring-inset ring-teal-400/60 shadow-[inset_0_1px_0_rgba(45,212,191,0.22)]"
-                              : "glass-panel hover:bg-white/[0.04]",
+                              ? "bg-card ring-1 ring-inset ring-[#D22D44] shadow-[inset_0_1px_0_rgba(45,212,191,0.22)]"
+                              : "glass-panel hover:bg-[#F8F1F0]",
                           )}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -551,11 +560,14 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                               <span className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
                                 #{issue.issueNumber}
                               </span>
+                              <span className="text-xs text-muted-foreground">
+                                {issue.roleMatch ? "Role match" : "General repository issue"}
+                              </span>
                               <DifficultyBadge difficulty={issue.difficulty} />
                               {issue.labels.slice(0, 3).map((label) => (
                                 <span
                                   key={label}
-                                  className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-foreground/80"
+                                  className="rounded-md bg-[#F8F1F0] px-2 py-0.5 font-mono text-[11px] text-foreground/80"
                                 >
                                   {label}
                                 </span>
@@ -567,7 +579,7 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                                 className="size-3.5"
                                 aria-hidden="true"
                               />
-                              {fileCount} {fileCount === 1 ? "file" : "files"}
+                              {fileCount} suggested {fileCount === 1 ? "path" : "paths"}
                             </span>
                           </div>
 
@@ -580,7 +592,7 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                           </p>
 
                           {issue.highlightedDirPaths.length > 0 ? (
-                            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-3">
+                            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#E8DEDD] pt-3">
                               {issue.highlightedDirPaths
                                 .slice(0, 4)
                                 .map((dirPath) => (
@@ -589,8 +601,8 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                                     className={cn(
                                       "rounded px-1.5 py-0.5 font-mono text-[10px]",
                                       isSelected
-                                        ? "bg-teal-400/14 text-teal-200"
-                                        : "bg-white/[0.05] text-muted-foreground",
+                                        ? "bg-[#FCE9EC] text-[#B42137]"
+                                        : "bg-[#F8F1F0] text-muted-foreground",
                                     )}
                                   >
                                     {dirPath}
@@ -608,15 +620,15 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
               {/* Right 5 Cols: Sticky Solid Glass Section Deep-Dive */}
               <aside
                 aria-label="Section Deep-Dive"
-                className="lg:sticky lg:top-6 lg:col-span-5"
+                className="min-w-0 lg:col-span-5"
               >
                 {selectedIssue ? (
                   <div className="bg-card space-y-5 rounded-2xl p-6">
                     {/* Deep-dive header */}
-                    <div className="space-y-2 border-b border-white/[0.07] pb-4">
+                    <div className="space-y-2 border-b border-[#E8DEDD] pb-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-medium tracking-wider text-teal-300 uppercase">
-                          Section Deep-Dive
+                        <span className="font-mono text-[11px] font-medium tracking-wider text-[#B42137] uppercase">
+                          Inferred issue scope
                         </span>
                         <a
                           href={selectedIssue.issueUrl}
@@ -650,13 +662,13 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                          Target Files
+                          Suggested paths
                         </span>
                         <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                           {selectedIssue.deepDiveFiles.length}{" "}
                           {selectedIssue.deepDiveFiles.length === 1
-                            ? "file"
-                            : "files"}
+                            ? "path"
+                            : "paths"}
                         </span>
                       </div>
 
@@ -664,11 +676,11 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                         {selectedIssue.deepDiveFiles.map((file) => (
                           <li
                             key={file.path}
-                            className="rounded-xl bg-white/[0.035] p-3 ring-1 ring-inset ring-white/[0.07]"
+                            className="rounded-xl bg-[#FBF6F5] p-3 ring-1 ring-inset ring-[#E8DEDD]"
                           >
                             <div className="flex items-center gap-1.5">
                               <FileCode2
-                                className="size-3.5 shrink-0 text-teal-300"
+                                className="size-3.5 shrink-0 text-[#B42137]"
                                 aria-hidden="true"
                               />
                               <code
@@ -682,7 +694,7 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                               {file.roleInIssue}
                             </p>
                             <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                              <span className="font-mono text-teal-300/90">
+                              <span className="font-mono text-[#B42137]">
                                 Hint:
                               </span>{" "}
                               {file.changeHint}
@@ -707,7 +719,7 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
                             )
                           }
                           aria-label="Copy test command"
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-white/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-[#F4EAE9] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                         >
                           {copiedCommand ? (
                             <>
@@ -728,14 +740,14 @@ export function DeskView({ desk, onBack, onStartMission }: DeskViewProps) {
 
                       <pre
                         data-glass="opaque"
-                        className="overflow-x-auto rounded-xl bg-background/95 px-3.5 py-3 font-mono text-xs leading-relaxed text-foreground ring-1 ring-inset ring-white/[0.1]"
+                        className="overflow-x-auto rounded-xl bg-background/95 px-3.5 py-3 font-mono text-xs leading-relaxed text-foreground ring-1 ring-inset ring-[#E8DEDD]"
                       >
                         <code>{selectedIssue.suggestedTestCommand}</code>
                       </pre>
                     </div>
 
                     {/* Primary CTA: Tactile .moss-pill */}
-                    <div className="border-t border-white/[0.07] pt-4">
+                    <div className="border-t border-[#E8DEDD] pt-4">
                       <button
                         type="button"
                         onClick={() => onStartMission(selectedIssue)}

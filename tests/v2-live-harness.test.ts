@@ -190,8 +190,8 @@ describe("OpenDesk v2 Live Harness & Persistence Verification", () => {
     expect(validPayload.session.gates.lockedTestUntouched).toBe(true);
   });
 
-  it("syncs profile.json and increments verifiedPrCount upon PR export with quick_pull=1", async () => {
-    const beforeCount = getProfile().verifiedPrCount;
+  it("prepares a comparison without crediting a simulated export as a verified contribution", async () => {
+    const originalProfile = getProfile();
 
     const startRes = await startWorkbench(buildStartRequest(9105));
     expect(startRes.status).toBe(200);
@@ -241,8 +241,7 @@ describe("OpenDesk v2 Live Harness & Persistence Verification", () => {
     expect(exportPayload.session.prStatus).toBe("exported");
     expect(exportPayload.session.receipt.prUrl).toContain("quick_pull=1");
 
-    const afterProfile = getProfile();
-    expect(afterProfile.verifiedPrCount).toBe(beforeCount + 1);
-    expect(fs.existsSync(path.join(tempDataDir, "profile.json"))).toBe(true);
+    expect(getProfile()).toEqual(originalProfile);
+    expect(fs.existsSync(path.join(tempDataDir, "profile.json"))).toBe(false);
   });
 });

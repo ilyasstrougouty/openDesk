@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { GET as getDashboard } from "@/app/api/dashboard/route";
 import {
@@ -20,8 +20,9 @@ describe("API Route Handlers", () => {
     expect(payload).toHaveProperty("missions");
     expect(payload).toHaveProperty("curatedRepos");
 
-    expect(Array.isArray(payload.desks)).toBe(true);
-    expect(Array.isArray(payload.missions)).toBe(true);
+    expect(payload.desks).toEqual([]);
+    expect(payload.missions).toEqual([]);
+    expect(payload.activeMission).toBeNull();
     expect(Array.isArray(payload.curatedRepos)).toBe(true);
     expect(payload.profile.heatmap).toHaveLength(112);
   });
@@ -32,7 +33,8 @@ describe("API Route Handlers", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ repoInput: "openai/codex" }),
     });
-    const validRes = await postRepoScan(validReq);
+    const offline = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+    const validRes = await postRepoScan(validReq).finally(() => offline.mockRestore());
     expect(validRes.status).toBe(200);
 
     const validJson = await validRes.json();
@@ -53,6 +55,41 @@ describe("API Route Handlers", () => {
     expect(typeof invalidJson.error).toBe("string");
     expect(invalidJson.error.length).toBeGreaterThan(0);
   });
+
+  it.each(["vercel/next.js", "supabase/supabase", "tailwindlabs/tailwindcss"])(
+    "offers roles offline for the landing example %s",
+    async (repoInput) => {
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+      try {
+        const response = await postRepoScan(new Request("http://localhost/api/repos/scan", {
+          method: "POST", body: JSON.stringify({ repoInput }),
+        }));
+        expect(response.status).toBe(200);
+        const { repo } = await response.json();
+        expect(repo.scanSource).toBe("curated");
+        expect(repo.roles.length).toBeGreaterThan(0);
+        expect(fetchSpy).toHaveBeenCalled();
+      } finally {
+        fetchSpy.mockRestore();
+      }
+    },
+  );
+
+  it.each([[404, 404], [403, 503], [500, 503]])(
+    "reports a GitHub lookup failure (%i) as HTTP %i",
+    async (githubStatus, expectedStatus) => {
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: githubStatus }));
+      try {
+        const response = await postRepoScan(new Request("http://localhost/api/repos/scan", {
+          method: "POST", body: JSON.stringify({ repoInput: "example/unavailable" }),
+        }));
+        expect(response.status).toBe(expectedStatus);
+        expect(await response.json()).toHaveProperty("error");
+      } finally {
+        fetchSpy.mockRestore();
+      }
+    },
+  );
 
   it("POST /api/desks enrolls idempotently and DELETE /api/desks validates and removes", async () => {
     const initialRes = await getDesks();
